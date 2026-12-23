@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-78EX8vZLWLV1xEF5/GLRhpWg9PyNBitE5tIHa3aMgsw=' 'sha256-4C7f21CH/Kqy4ehe3bEVJ4AjsMWCweKFk4+3mdRoX60='; style-src 'self' 'unsafe-inline'; img-src data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tilework word game</title>
 <meta name="claude:search" content="A word game with letter tiles. In the main unlimited mode you find as many real words as you can inside one word, with no clock, earning stars, coins and player ranks. Tiles change color and score more each time they are used. A ladder of level challenges with limited rows and timed runs is optional. Coins buy themed backgrounds, tile shapes, key sounds, colors and win effects such as cats, baseball and space. Similar to anagram games, Text Twist or Wordscapes.">
@@ -40,7 +41,7 @@ dialog::backdrop{opacity:0;transition:opacity .22s,overlay .22s allow-discrete,d
 #home #cont{min-height:78px;font:400 24px/1.15 var(--big);white-space:normal;box-shadow:0 5px 0 #cfa800;margin-bottom:5px}
 #home #cont{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px}#cont span{flex:1}#cont svg{width:52px;height:52px;padding:7px;flex:none;background:var(--deep);border-radius:12px}#snd{display:flex;align-items:center;justify-content:center;gap:8px}#snd svg{width:30px;height:30px}
 #cont small{display:block;font:700 15px/1.35 Figtree,sans-serif}#cont:disabled{box-shadow:none;background:var(--well);color:var(--soft);border-color:var(--well)}
-#newver[hidden],#full[hidden]{display:none}#full{margin:0;background:#ffe14d;color:#14152b;border-radius:12px;padding:10px 14px;font-weight:700}#kept{margin:0;text-align:center;font-size:14px;align-self:center;background:var(--bg);color:var(--soft);border-radius:8px;padding:2px 10px}
+#newver[hidden],#full[hidden],#news[hidden]{display:none}#home #news{white-space:normal;line-height:1.3;padding:8px 14px;background:#fffdf6;color:#1b2f7d;border-color:#fffdf6}#full{margin:0;background:#ffe14d;color:#14152b;border-radius:12px;padding:10px 14px;font-weight:700}#kept{margin:0;text-align:center;font-size:14px;align-self:center;background:var(--bg);color:var(--soft);border-radius:8px;padding:2px 10px}
 #rank{background:var(--deep);border-radius:14px;padding:9px 14px;font-size:14px;color:var(--soft);display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}#rank b{font:400 19px/1.2 var(--big);color:#fff}#rank div{grid-column:1/-1;height:9px;border-radius:5px;background:var(--well);overflow:hidden;margin-top:4px}#rank i{display:block;height:100%;background:var(--sun)}#map small{display:block;font:700 13px/1.25 Figtree,sans-serif;color:var(--soft)}
 #menu,#menu2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 </style>
@@ -48,7 +49,8 @@ dialog::backdrop{opacity:0;transition:opacity .22s,overlay .22s allow-discrete,d
 <div class="side"><h1 id="logo" aria-label="Tilework"></h1>
 <div id="rank" role="status"></div>
 <div id="sums"><div class="stat"><b id="hwords">0</b>words found</div><div class="stat"><b id="hstars">0</b>stars</div><div class="stat"><b id="coins">0</b>coins</div></div></div>
-<div class="side"><p id="full" role="alert" hidden>This tablet is almost out of storage. Please free some space so your progress keeps saving.</p>
+<div class="side"><button class="btn" id="news" hidden></button>
+<p id="full" role="alert" hidden>This tablet is almost out of storage. Please free some space so your progress keeps saving.</p>
 <button class="btn go" id="newver" hidden>Update ready. Tap to get it</button>
 <button id="cont" class="btn go" disabled>Loading</button>
 <div id="menu"><button class="btn" id="free">Choose a word</button><button class="btn" id="map"></button><button class="btn" id="shop">Shop</button><button class="btn" id="rules">How to play</button></div>
@@ -453,12 +455,14 @@ const SETS=[
 const CATS={bg:THEMES,skin:SKINS,snd:SOUNDS,pal:PALS,cel:CELS};
 </script>
 <script>{
-const VERSION='1.9'; // release.py checks that this matches the release
+const VERSION='1.9.2'; // release.py checks that this matches the release
 const COIN=2; // points per coin
 const $=i=>document.getElementById(i),KEY='tilework2',PAGE=30;
 const VAL={};'aeioulnstr:1 dg:2 bcmp:3 fhvwy:4 k:5 jx:8 qz:10'.split(' ').forEach(p=>{const[a,n]=p.split(':');for(const c of a)VAL[c]=+n});
 let LV=[],step=0,common=[],all=new Set(),S=null,sel=[],order=[],busy=true,msgT,page=0;
-let G={best:{},runs:{},cur:1,sound:true,coins:0,got:{},spent:{},setAt:0,curAt:0,far:1,bonus:{},paid:{},seen:{},open:{},uw:'',own:['azulejo','glaze'],bg:'azulejo',skin:'glaze',snd:'s-keys',pal:'p-rainbow',cel:'w-confetti'}; // open: unlimited rounds by word, uw: the one last played. paid: words from completed attempts, per level: they have earned coins and are locked. seen: every word ever found there. got and spent: coins in and out, per device. far: the furthest level opened with none skipped. best score per beaten level, unfinished rounds, level on screen
+const bag=o=>Object.assign(Object.create(null),o); // a lookup without built-in names, for tables keyed by words
+const blank=()=>({best:{},runs:{},cur:1,sound:true,coins:0,got:{},spent:{},setAt:0,curAt:0,far:1,bonus:{},paid:{},seen:{},uw:'',own:['azulejo','glaze'],bg:'azulejo',skin:'glaze',snd:'s-keys',pal:'p-rainbow',cel:'w-confetti',open:bag()});
+let G=blank(); // open: unlimited rounds by word, uw: the one last played. paid: words from completed attempts, per level: they have earned coins and are locked. seen: every word ever found there. got and spent: coins in and out, per device. far: the furthest level opened with none skipped. best score per beaten level, unfinished rounds, level on screen
 const lv=i=>S.open?Math.min(10,S.uses[i]+1):S.uses[i]+1,cls=n=>'g'+Math.min(n,10);
 
 /* ---- levels: a written list, then the same words again with more rows, forever ---- */
@@ -535,12 +539,36 @@ const packCore=()=>({far:G.far,got:G.got,spent:G.spent,own:join(G.own),set:{at:G
 const tidy=x=>({open:1,n:0,word:x.word,at:x.at||0,uses:x.uses,found:x.found.map(({w,lv,pts})=>({w,lv,pts})).sort((a,b)=>a.w<b.w?-1:1),score:x.found.reduce((a,f)=>a+f.pts,0),st:x.st||0});
 function takeOpen(x){ // joins two copies of an unlimited round: every word found on either is kept
   const m=G.open[x.word];if(!m){G.open[x.word]=tidy(x);return}
-  const by={};for(const f of [...tidy(m).found,...tidy(x).found])if(!by[f.w]||canon(f)>canon(by[f.w]))by[f.w]=f;
+  const by=bag();for(const f of [...tidy(m).found,...tidy(x).found])if(!by[f.w]||canon(f)>canon(by[f.w]))by[f.w]=f;
   const j=tidy({word:x.word,at:Math.max(m.at||0,x.at||0),st:Math.max(m.st||0,x.st||0),uses:m.uses.map((u,i)=>Math.max(u,x.uses[i]||0)),found:Object.values(by)});if(canon(j)!==canon(tidy(m)))G.open[x.word]=j}
 const oldFree=()=>{const o=G.runs[0];if(o?.word&&o.found.length)takeOpen(o);for(const k of ['runs','paid','seen'])delete G[k][0];if(!G.cur&&!G.open[G.uw]){G.uw=o?.word&&G.open[o.word]?o.word:'';if(!G.uw)G.cur=1}tally()}; // free play rounds became unlimited ones
 function packLevels(c){const o={};for(const k of ['best','bonus','paid','seen','runs'])for(const n in G[k])if(Math.floor(n/PER)===c)(o[n]??={})[k]=k==='paid'||k==='seen'?join(G[k][n]):G[k][n];return{levels:o}}
 const packs=()=>{const o={core:packCore()};for(const n of new Set(['best','runs','paid','seen'].flatMap(k=>Object.keys(G[k])).map(n=>Math.floor(n/PER))))o['lv'+n]=packLevels(n);for(const w in G.open)if(G.open[w].found.length)o['en_'+w]=tidy(G.open[w]);return o};
-function take(id,d){ // merge one stored document into G
+/* ---- every saved document is checked field by field before use, wherever it comes from: a code, the account, the app's backup or this device.
+   Anything out of range is trimmed or left out, so a damaged or tampered save can cost at most itself ---- */
+const num=(v,max,d=0)=>typeof v==='number'&&v>=0&&v<=max?v:d,int=(v,max,d)=>Math.floor(num(v,max,d)),when=v=>{const n=num(v,Date.now()+6048e5);return n},bit=v=>v===true;
+const isWord=w=>typeof w==='string'&&/^[a-z]{3,20}$/.test(w),wordList=a=>Array.isArray(a)?a.filter(isWord).slice(0,4000):[];
+const keysOf=(o,re)=>o&&typeof o==='object'&&!Array.isArray(o)?Object.keys(o).filter(k=>re.test(k)):[];
+function foundIn(x,top){const h=bag(),seen=new Set();for(const c of x.word)h[c]=(h[c]||0)+1;
+  return(Array.isArray(x.found)?x.found:[]).filter(f=>f&&isWord(f.w)&&!seen.has(f.w)&&fits(f.w,h)&&Array.isArray(f.lv)&&f.lv.length===f.w.length&&seen.add(f.w))
+    .map(f=>({w:f.w,lv:f.lv.map(v=>Math.max(1,int(v,top,1))),pts:int(f.pts,99999),...(Number.isInteger(f.r)?{r:f.r}:{})}))}
+const usesOf=x=>[...x.word].map((_,i)=>int(x.uses?.[i],9999));
+function cleanOpen(x){return isWord(x?.word)?tidy({word:x.word,at:when(x.at),uses:usesOf(x),found:foundIn(x,10),st:int(x.st,4)}):null}
+function cleanRun(x,n){if(!isWord(x?.word))return null;const mins=Array.isArray(x.mins)&&x.mins.length<=30?x.mins.map(v=>Math.max(3,int(v,13,3))):undefined,slots=mins?mins.length:int(x.slots,30);if(!slots)return null;
+  const y={n,word:x.word,...(mins?{mins}:{}),slots,uses:usesOf(x),found:foundIn(x,9999).filter(f=>f.r===undefined||f.r<slots&&f.r>=0).slice(0,slots),done:bit(x.done)};y.score=y.found.reduce((a,f)=>a+f.pts,0);
+  if(x.at!=null)y.at=when(x.at);for(const k of ['free','rec','over'])if(k in x)y[k]=x[k]===null?null:bit(x[k]);
+  for(const[k,m]of [['timed',9999],['end',1e14],['rem',1e7],['left',9999],['bonus',1e6],['pay',1e6],['rep',30]])if(k in x)y[k]=x[k]===null?null:num(x[k],m);return y}
+function cleanDoc(id,d){if(!d||typeof d!=='object')return null;
+  if(id==='core'){const o={own:(Array.isArray(d.own)?d.own:[]).filter(i=>typeof i==='string'&&Object.values(CATS).some(c=>c.some(x=>x.id===i)))};if('far'in d)o.far=Math.max(1,int(d.far,1e5,1));
+    for(const k of ['got','spent']){o[k]={};for(const v of keysOf(d[k],/^\w{1,40}$/).slice(0,200))o[k][v]=int(d[k][v],1e6)}
+    if(d.set&&typeof d.set==='object'){o.set={at:when(d.set.at)};for(const c in CATS)if(CATS[c].some(x=>x.id===d.set[c]))o.set[c]=d.set[c];if(typeof d.set.sound==='boolean')o.set.sound=d.set.sound}
+    if(d.cur&&typeof d.cur==='object'){o.cur={n:int(d.cur.n,1e5,1),at:when(d.cur.at)};if(isWord(d.cur.w))o.cur.w=d.cur.w}return o}
+  if(id.startsWith('en_')){const x=cleanOpen(d);return x&&id==='en_'+x.word?x:null}
+  if(/^lv\d{1,4}$/.test(id)){const o={};for(const n of keysOf(d.levels,/^\d{1,6}$/)){const x=d.levels[n]||{},y={};for(const k of ['best','bonus'])if(typeof x[k]==='number')y[k]=int(x[k],1e6);
+      for(const k of ['paid','seen'])if(Array.isArray(x[k]))y[k]=wordList(x[k]);const u=x.runs&&cleanRun(x.runs,+n);if(u)y.runs=u;if(Object.keys(y).length)o[n]=y}return{levels:o}}
+  return null}
+function take(id,raw){ // merge one stored document into G
+  const d=cleanDoc(id,raw);if(!d)return;
   if(id==='core'){for(const k of ['got','spent'])for(const v in d[k]||{})G[k][v]=Math.max(G[k][v]||0,d[k][v]);G.own=join(G.own,d.own);G.far=Math.max(G.far||1,d.far||1);
     if(d.set&&newer(packCore().set,d.set)===d.set){G.setAt=d.set.at;for(const k of SETS_KEYS)if(k in d.set)G[k]=d.set[k]}
     if(d.cur&&newer(packCore().cur,d.cur)===d.cur){G.curAt=d.cur.at;G.cur=d.cur.n;if(d.cur.w)G.uw=d.cur.w}return}
@@ -633,6 +661,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 document.addEventListener('visibilitychange',()=>{if(!S||atHome())return;if(document.hidden){pause();save();push(true)}else{resume();save()}});
 addEventListener('pagehide',()=>{if(S&&!atHome()){pause();save()}});
 function go(n,restart,timed){
+  $('news').hidden=true;
   if(!n){const x=G.open[G.uw];if(!x)return;if(G.cur!==0||!G.curAt)G.curAt=Date.now();G.cur=0;S=x;base=bare(S);load();save();return}
   const L=n?level(n):null;if(G.cur!==n||!G.curAt)G.curAt=Date.now();G.cur=n;const had=G.runs[n],hadS=had&&bare(had);
   if(restart||!G.runs[n]||(L&&(G.runs[n].word!==L.word||(!G.runs[n].mins&&!G.runs[n].found.length))))G.runs[n]=fresh(n,L.word,L.mins);
@@ -789,20 +818,24 @@ const safe=o=>o===null||typeof o==='boolean'||(typeof o==='number'&&isFinite(o))
 $('move').onclick=()=>{if(busy)return;$('mcode').value='';$('mmsg').textContent='';$('mdlg').showModal()};
 $('mcopy').onclick=async()=>{const code='TW1.'+btoa(JSON.stringify(packs()));try{await navigator.clipboard.writeText(code);$('mmsg').textContent='Copied. Paste it on the other device.'}
   catch{$('mcode').value=code;$('mcode').focus();$('mcode').select();$('mmsg').textContent='Copy the selected code above.'}};
-$('mload').onclick=()=>{let d;try{const t=$('mcode').value.replace(/\s+/g,'');if(!t.startsWith('TW1.'))throw 0;d=JSON.parse(atob(t.slice(4)));if(!d.core||!safe(d))throw 0}catch{return $('mmsg').textContent='That code is not complete. Copy it again and paste all of it.'}
+$('mload').onclick=()=>{let d;try{const t=$('mcode').value.replace(/\s+/g,'');if(!t.startsWith('TW1.'))throw 0;if(t.length>4e6)throw 0;d=JSON.parse(atob(t.slice(4)));if(!d.core||!safe(d))throw 0}catch{return $('mmsg').textContent='That code is not complete. Copy it again and paste all of it.'}
   if(!mergeIn(d))return $('mmsg').textContent='That code could not be read. Nothing was changed.';
   S=null;dress();home();save();
   $('mcode').value='';$('mmsg').textContent=`Loaded. You now have ${Object.keys(G.best).length} levels complete and ${coins()} coins.`};
 
 // one way in for saved progress from anywhere: merged, so it only ever adds. Returns false if it cannot be used
-function mergeIn(d){if(!d?.core||!safe(d))return false;const keep=JSON.stringify(G);
+function mergeIn(d){if(!d?.core||!safe(d)||Object.keys(d).length>5000)return false;const keep=JSON.stringify(G);
   try{for(const id in d)take(id,d[id]);if(!d.core.far)G.far=Math.max(G.far||1,beaten()+1);oldFree();for(const c of ['bg','skin','snd','pal','cel'])if(!item(c,G[c]))G[c]=CATS[c][0].id;return true}
-  catch{G=JSON.parse(keep);return false}}
+  catch{G=JSON.parse(keep);G.open=bag(G.open);return false}}
 // the tablet app keeps a second copy of the progress and hands it back at every start, in case the main one was lost
 window.backupProgress=()=>{if(busy)return null;if(S)save();return JSON.stringify(packs())};
 window.restoreProgress=t=>{if(busy)return;let d;try{d=JSON.parse(t)}catch{return}const was=canon(packs()),c=S&&(S.open?S.word:S.n),o=S?.open;
   if(!mergeIn(d)||canon(packs())===was)return;if(S){S=o?G.open[c]:G.runs[c];base=S?bare(S):''}
   if(atHome()){dress();home()}else if(S){load();dress()}try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
+// after an update, says so once on the menu until it is tapped or a game is started
+function news(){let was;try{was=localStorage.getItem('tilework-ver');localStorage.setItem('tilework-ver',VERSION)}catch{return}
+  if(was!==VERSION&&(was||Object.keys(G.best).length||Object.keys(G.open).length)){$('news').textContent=`Updated to version ${VERSION}`;$('news').hidden=false}}
+$('news').onclick=()=>{$('news').hidden=true};
 window.lowSpace=on=>{$('full').hidden=!on};
 
 /* ---- shop ---- */
@@ -907,7 +940,9 @@ async function boot(d){
   if(kept?.best&&!kept.got){G.got={[DEV]:G.coins||0}; // older save: coins were one number, and words from unfinished attempts were locked too
     for(const n in G.runs)if(!G.runs[n].done)G.runs[n].free=null}
   if(kept?.best){if(!kept.far)G.far=beaten()+1;G.setAt||=1;G.curAt||=1}
-  delete G.coins;G.got.start=20;
+  delete G.coins;G.got.start=20;G.open=bag(G.open);
+  try{const was=packs(),raw=canon(was),base0=JSON.stringify(G);G=blank();for(const id in was)take(id,was[id]);G.got.start=20;for(const c in CATS)if(!item(c,G[c]))G[c]=CATS[c][0].id;
+    if(canon(packs())!==raw)try{localStorage.setItem(KEY+'-odd',base0)}catch{}}catch{G=blank();G.got.start=20}
   const linked=connect();
   refit();dress();home();
   try{
@@ -918,7 +953,7 @@ async function boot(d){
     LV=await lr;const N=LV.length;step=(LV[N-1][2]-LV[N-201][2])/200;
   }catch{$('cont').textContent='The word list did not load. Reload to try again.';return}
   await Promise.race([linked,new Promise(r=>setTimeout(r,4000))]);dress();
-  oldFree();busy=false;if(G.cur&&!isOpen(G.cur))G.cur=1;
+  oldFree();busy=false;news();if(G.cur&&!isOpen(G.cur))G.cur=1;
   if(d?.view==='game'&&(G.cur||G.open[G.uw]))play(G.cur);else home();
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{pause();const c=JSON.parse(JSON.stringify(G));if(!atHome())resume();return{G:c,view:atHome()?'home':'game'}});
