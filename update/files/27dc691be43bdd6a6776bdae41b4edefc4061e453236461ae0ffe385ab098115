@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IL3crmBy/M238ljS1/7wuAbhQ+vTOdZIEH/w2RQlHeY=' 'sha256-slRXXdhE/VwTkxWNuNsn7UiYX0Gp94UkU/U1pJcaXno='; style-src 'self' 'unsafe-inline'; img-src data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IL3crmBy/M238ljS1/7wuAbhQ+vTOdZIEH/w2RQlHeY=' 'sha256-mcZxA2JZ8anNGrADwmPI6vUxsmek3y/q/Y6S3lFGzcM='; style-src 'self' 'unsafe-inline'; img-src data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tilework word game</title>
 <meta name="claude:search" content="A word game with letter tiles. In the main unlimited mode you find as many real words as you can inside one word, with no clock, earning stars, coins and player ranks. Tiles change color and score more each time they are used. A ladder of level challenges with limited rows and timed runs is optional. Coins buy themed backgrounds, tile shapes, key sounds, colors and win effects such as cats, baseball and space. Similar to anagram games, Text Twist or Wordscapes.">
@@ -42,20 +42,19 @@ dialog::backdrop{opacity:0;transition:opacity .22s,overlay .22s allow-discrete,d
 #home #cont{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px}#cont span{flex:1}#cont svg{width:52px;height:52px;padding:7px;flex:none;background:var(--deep);border-radius:12px}#snd{display:flex;align-items:center;justify-content:center;gap:8px}#snd svg{width:30px;height:30px}
 #cont small{display:block;font:700 15px/1.35 Figtree,sans-serif}#cont:disabled{box-shadow:none;background:var(--well);color:var(--soft);border-color:var(--well)}
 #newver[hidden],#full[hidden],#news[hidden]{display:none}#home #news{white-space:normal;line-height:1.3;padding:8px 14px;background:#fffdf6;color:#1b2f7d;border-color:#fffdf6}#full{margin:0;background:#ffe14d;color:#14152b;border-radius:12px;padding:10px 14px;font-weight:700}#kept{margin:0;text-align:center;font-size:14px;align-self:center;background:var(--bg);color:var(--soft);border-radius:8px;padding:2px 10px}
-#rank{background:var(--deep);border-radius:14px;padding:9px 14px;font-size:14px;color:var(--soft);display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}#rank b{font:400 19px/1.2 var(--big);color:#fff}#rank div{grid-column:1/-1;height:9px;border-radius:5px;background:var(--well);overflow:hidden;margin-top:4px}#rank i{display:block;height:100%;background:var(--sun)}#map small{display:block;font:700 13px/1.25 Figtree,sans-serif;color:var(--soft)}
+#rank{border:0;width:100%;text-align:left;font:500 14px/1.45 Figtree,sans-serif;background:var(--deep);border-radius:14px;padding:9px 14px;font-size:14px;color:var(--soft);display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}#rank b{font:400 19px/1.2 var(--big);color:#fff}#rank div{grid-column:1/-1;height:9px;border-radius:5px;background:var(--well);overflow:hidden;margin-top:4px}#rank i{display:block;height:100%;background:var(--sun)}#map small,#today small,#idea small{display:block;font:700 13px/1.25 Figtree,sans-serif;color:var(--soft)}
 #menu,#menu2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 </style>
 <section id="home" aria-label="Main menu"><div class="in">
 <div class="side"><h1 id="logo" aria-label="Tilework"></h1>
-<div id="rank" role="status"></div>
+<button id="rank"></button>
 <div id="sums"><div class="stat"><b id="hwords">0</b>words found</div><div class="stat"><b id="hstars">0</b>stars</div><div class="stat"><b id="coins">0</b>coins</div></div></div>
 <div class="side"><button class="btn" id="news" hidden></button>
 <p id="full" role="alert" hidden>This tablet is almost out of storage. Please free some space so your progress keeps saving.</p>
 <button class="btn go" id="newver" hidden>Update ready. Tap to get it</button>
 <button id="cont" class="btn go" disabled>Loading</button>
 <button class="btn" id="party0" hidden></button>
-<div id="menu"><button class="btn" id="free">Choose a word</button><button class="btn" id="map"></button><button class="btn" id="shop">Shop</button><button class="btn" id="rules">How to play</button></div>
-<div id="menu2"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="move">Move progress</button></div>
+<div id="menu"><button class="btn" id="today">Today's word</button><button class="btn" id="free">Choose a word</button><button class="btn" id="map"></button><button class="btn" id="shop">Shop</button><button class="btn" id="opts">Settings and help</button><button class="btn" id="idea">Share an idea</button></div>
 <p id="kept" role="status"></p></div>
 </div></section>
 <div id="season" aria-hidden="true" hidden></div>
@@ -175,6 +174,32 @@ textarea{width:100%;border-radius:10px;border:2px solid var(--line);background:v
 <form id="f"><label for="own">Or use any word or name</label><div class="own"><input id="own" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn go">Play</button></div></form>
 <p id="ferr" role="alert"></p><div id="ulist"></div><div class="row"><button data-close>Close</button></div></dialog>
 <style>
+.opt{display:flex;align-items:center;gap:8px;margin-bottom:14px}.opt>span{flex:1;font-weight:700}.opt .btn{flex:none;min-width:68px;padding:0 8px;min-height:50px}.opt .btn[aria-pressed=true]{background:#fffdf6;color:#1b2f7d;border-color:#fffdf6}#setd .full{width:100%;min-height:52px}
+#def p{font-size:20px;line-height:1.4}#def .src{font-size:13px;color:var(--soft);margin:14px 0 0}#dword{text-transform:uppercase;font-size:30px!important;overflow-wrap:anywhere}#dform{color:var(--soft)}#dform:empty{display:none}
+#recs{margin:0;padding:0!important;list-style:none}#recs li{display:flex;justify-content:space-between;gap:12px;background:var(--well);border-radius:10px;padding:11px 14px;margin-bottom:7px;color:var(--soft)}#recs b{color:#fff;font:400 18px/1.3 var(--big);text-align:right;overflow-wrap:anywhere}
+.tip{margin:0 0 10px;font-size:15px;color:var(--soft)}.tip span{background:var(--bg);border-radius:6px;padding:2px 7px}.w[data-f]{cursor:pointer}#past li{cursor:pointer}#goal .row:has([data-a=new]){width:100%!important}#goal p{margin:6px 0 0;color:var(--sun);font-weight:700}
+/* calmer: the same stillness as a device set to reduce motion, chosen in Settings */
+html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}html.calm #season :is(.fl,.ri,.cr,.pf,.pk){display:none}@media (prefers-reduced-motion:reduce){#season :is(.fl,.ri,.cr,.pf,.pk){display:none}}
+</style>
+<dialog id="setd" aria-labelledby="sett"><h3 id="sett" tabindex="-1" autofocus style="outline:0">Settings and help</h3>
+<div class="opt"><button class="btn full" id="rules">How to play</button></div>
+<div class="opt"><button class="btn full" id="snd" aria-pressed="true">Sound on</button></div>
+<div class="opt" id="vols"><span>Volume</span><button class="btn" data-v="0.45">Low</button><button class="btn" data-v="1">Normal</button><button class="btn" data-v="1.8">Loud</button></div>
+<div class="opt" id="calms"><span>Movement</span><button class="btn" data-m="0">Full</button><button class="btn" data-m="1">Calm</button></div>
+<button class="btn full" id="move">Move progress to another device</button>
+<div class="row"><button class="go" data-close>Back to menu</button></div></dialog>
+<dialog id="def" aria-labelledby="dword"><h3 id="dword" tabindex="-1" autofocus style="outline:0"></h3><p id="dform"></p><p id="dmean" role="status"></p><p class="src">Meanings from WordNet, Princeton University</p><div class="row"><button class="go" data-close>Close</button></div></dialog>
+<style>
+#kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#kinds .btn{white-space:normal;line-height:1.2;min-height:52px;padding:4px 8px}#kinds .btn[aria-pressed=true]{background:#fffdf6;color:#1b2f7d;border-color:#fffdf6}
+#itext{font:500 18px/1.4 Figtree,system-ui,sans-serif}#imsg{color:var(--sun);min-height:1.4em;margin:8px 0;font-size:16px}
+#itext::placeholder{color:var(--soft);opacity:.8}#ilist{list-style:none;margin:16px 0 0;padding:0}#ilist li{background:var(--well);border-radius:10px;padding:10px 12px;margin-bottom:8px;overflow-wrap:anywhere}#ilist small{display:block;color:var(--sun);font-size:14px;font-weight:700;margin-top:3px}#ilist .btn{margin-top:8px;padding:0 14px}
+</style>
+<dialog id="idlg" aria-labelledby="idt"><h3 id="idt" tabindex="-1" autofocus style="outline:0">Share an idea</h3><p>What would make the game better? Every idea is read, and the good ones are added.</p>
+<div id="kinds"><button class="btn" data-k="add">Add something new</button><button class="btn" data-k="change">Change something</button><button class="btn" data-k="easier">Make it easier to use</button><button class="btn" data-k="broken">Something is wrong</button></div>
+<label for="itext">Your idea</label><textarea id="itext" rows="4" maxlength="600" placeholder="Type it here, or use the microphone on the keyboard"></textarea>
+<p id="imsg" role="status"></p><div class="row"><button data-close>Back to menu</button><button class="go" id="isend">Send</button></div><ul id="ilist"></ul></dialog>
+<dialog id="recd" aria-labelledby="rect"><h3 id="rect" tabindex="-1" autofocus style="outline:0">Your records</h3><ul id="recs"></ul><div class="row"><button class="go" data-close>Back to menu</button></div></dialog>
+<style>
 #mock{position:relative;height:min(420px,56vh);border-radius:14px;overflow:hidden;background:var(--art,none) center top/170px var(--bg);box-shadow:0 0 0 2px var(--line);display:flex;flex-direction:column;gap:9px;color:#fff}
 #mock header{display:flex;align-items:center;justify-content:space-between;background:var(--deep);padding:9px 12px;font:400 18px/1.1 var(--big)}#mock header span{color:#ffe14d}
 #mrack{display:flex;justify-content:center;align-items:center;gap:7px;min-height:60px;padding:4px 10px 0}#mrack .tile{flex:none;width:var(--w)}
@@ -198,7 +223,7 @@ textarea{width:100%;border-radius:10px;border:2px solid var(--line);background:v
 <li>Longer words pay more. Bonus points: 5 letters 10, 6 letters 25, 7 letters 50, 8 or more 80. Coins: 1 for 3 letters, 2 for 4, 3 for 5, 5 for 6, 8 for 7, 12 for 8 or more.</li>
 <li>Stars mark a quarter, half, three quarters and all of a word's common words. Each star pays coins, and bigger words pay more.</li>
 <li>Your points from every word add up to your rank. Each new rank pays coins too.</li>
-<li>Hints cost 5 coins. Coins also buy anything in the shop.</li>
+<li>A hint costs 5 coins and shows the first two letters of a word. Ask again to see one more letter of the same word. Coins also buy anything in the shop.</li><li>Tap any word you have found to see what it means.</li><li><b>Today's word</b> changes every day. Find 10 new words in it for 30 coins. Nothing is lost if you miss a day.</li><li>Tap your rank on the menu to see your records. Sound, volume and calmer movement are in Settings and help.</li><li>Got an idea for the game? Tap Share an idea on the menu.</li>
 <li><b>Levels</b> are optional challenges. Fill a few rows for the best score you can. A row marked 5+ needs five letters or more, and there is no limit on multipliers, so save long words for last.</li>
 <li>Level points are separate from your rank. They open more levels: tap a locked one to see what it needs. With enough points you can go up to 3 levels past one you are stuck on.</li>
 <li>Levels pay 1 coin per 2 points. Replays need new words, because words from a completed attempt are locked there until nearly all are used.</li>
@@ -627,7 +652,7 @@ const HIDDEN={egg:['basket','bunny','chick','tulip','lamb','bonnet','candy','spr
 const CATS={bg:THEMES,skin:SKINS,snd:SOUNDS,pal:PALS,cel:CELS};
 </script>
 <script>{
-const VERSION='2.0.0'; // release.py checks that this matches the release
+const VERSION='2.2.0'; // release.py checks that this matches the release
 const COIN=2; // points per coin
 const $=i=>document.getElementById(i),KEY='tilework2',PAGE=30;
 const VAL={};'aeioulnstr:1 dg:2 bcmp:3 fhvwy:4 k:5 jx:8 qz:10'.split(' ').forEach(p=>{const[a,n]=p.split(':');for(const c of a)VAL[c]=+n});
@@ -655,19 +680,22 @@ const limit=n=>{const{word,mins}=level(n);let seen=new Set(G.paid[n]||[]);if(!ca
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 
 /* ---- sound: a soft, damped key switch made from filtered noise and a low thump ---- */
-let ac,noise;
+let ac,noise,vol0;
+// volume and movement belong to this device, so they are not part of the saved progress
+let PREF={vol:1,calm:false};try{const d=JSON.parse(localStorage.getItem('tilework-set'))||{};PREF={vol:[.45,1,1.8].includes(d.vol)?d.vol:1,calm:d.calm===true}}catch{}
+const still=()=>PREF.calm||matchMedia('(prefers-reduced-motion:reduce)').matches;document.documentElement.classList.toggle('calm',PREF.calm);
 function wake(force){if(!G.sound&&force!==true)return;try{
-  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();vol0=ac.createGain();vol0.gain.value=PREF.vol;const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;vol0.connect(lim).connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   if(ac.state!=='running')ac.resume()?.catch?.(()=>{})}catch{}}
 function burst(t,freq,q,vol,len){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f).connect(g).connect(ac.destination);s.loop=true;s.start(t,Math.random()*.9);s.stop(t+len)}
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f).connect(g).connect(vol0);s.loop=true;s.start(t,Math.random()*.9);s.stop(t+len)}
 function tone(t,from,to,vol,len,type='sine'){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(vol0);o.start(t);o.stop(t+len)}
 function swell(t,freq,q,vol,len){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+len*.3);g.gain.linearRampToValueAtTime(.0001,t+len);s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+len)}
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+len*.3);g.gain.linearRampToValueAtTime(.0001,t+len);s.connect(f).connect(g).connect(vol0);s.start(t);s.stop(t+len)}
 function voice(t,pts,vol,len,type,fs){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),run=(p,a)=>{p.setValueAtTime(a[0],t);a.slice(1).forEach((v,i)=>p.linearRampToValueAtTime(v,t+len*(i+1)/(a.length-1)))};
   o.type=type;run(o.frequency,pts);f.type='bandpass';f.Q.value=1.6;run(f.frequency,fs);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+len*.18);g.gain.setValueAtTime(vol,t+len*.55);g.gain.linearRampToValueAtTime(.0001,t+len);
-  o.connect(f).connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+  o.connect(f).connect(g).connect(vol0);o.start(t);o.stop(t+len)}
 const kit={burst,tone,swell,voice},packOf=id=>SOUNDS.find(s=>s.id===id)||SOUNDS[0];
 // key(): plain click, or a sound every pack shares. tap(): the chosen pack's own sound
 function key(kind='down',wait=0){if(!G.sound)return;wake();if(!ac)return;const t=ac.currentTime+wait+.001;
@@ -763,7 +791,7 @@ async function flush(){if(pushing||!shelf)return;pushing=true;
   }catch{status('off')}pushing=false}
 function connect(){return new Promise(async ok=>{
   try{const use=window.claude?.use;if(!use)throw 0;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=db&&await user?.id();if(!id)throw 0;
-    shelf=db.collection('data/users/'+id);
+    shelf=db.collection('data/users/'+id);try{box=db.doc('ideas/'+id);postIdeas()}catch{box=null} // ideas can never get in the way of saving
     shelf.onSnapshot(q=>{const live=!q.metadata.fromCache;if(!live&&!q.size)return;
       const was=canon(G),run=S;let old=false;for(const s of q.docs){const d=JSON.parse(JSON.stringify(s.data()));take(s.id,d);if(live&&!s.metadata.hasPendingWrites)stored[s.id]=canon(d);if(s.id==='core'&&!d.far)old=true}
       if(old)G.far=Math.max(G.far||1,beaten()+1); // saved before requirements were retuned: keep its next level open
@@ -793,8 +821,10 @@ function home(){
   if(LV.length)tally();const O=Object.values(G.open),P=career(),R=rankOf(P),lo=rankAt(R),hi=rankAt(R+1),num=x=>x.toLocaleString('en-US');
   $('coins').textContent=num(coins());$('hwords').textContent=num(O.reduce((a,x)=>a+x.found.length,0));$('hstars').textContent=num(O.reduce((a,x)=>a+(x.st||0),0));
   $('rank').innerHTML=`<b>Rank ${R}</b><span>${num(P)} of ${num(hi)} points</span><div><i style="width:${(P-lo)/(hi-lo)*100}%"></i></div>`;
-  $('snd').innerHTML=icon(packOf(G.snd).i)+(G.sound?'Sound on':'Sound off');$('snd').setAttribute('aria-pressed',G.sound);
+  $('snd').innerHTML=icon(packOf(G.snd).i)+(G.sound?'Sound is on':'Sound is off');$('snd').setAttribute('aria-pressed',G.sound);showSet();
   if(!LV.length)return;
+  today(true);const dn=dayDone();$('today').innerHTML=`Today's word<small>${day0.done?'Done, new one tomorrow':`${day0.w.toUpperCase()}, ${dn} of ${GOAL}`}</small>`;
+  $('idea').innerHTML='Share an idea'+(freshAnswer()?'<small>You have an answer</small>':'');
   // the big button always leads to the main game; levels show where they stand on their own button
   const x=G.open[G.uw]?.found.length?G.open[G.uw]:O.filter(x=>x.found.length).sort((a,b)=>(b.at||0)-(a.at||0))[0];let t='Play',s='Find all the words you can';
   if(x&&(x.st||0)<4){target=x.word;t=x.word.toUpperCase();s=`Continue, ${x.hit} of ${x.k} common words`}else{target='';if(x){t='New word';s=`You found every common word in ${x.word.toUpperCase()}`}}
@@ -806,16 +836,16 @@ const screenOf=()=>atHome()?[$('home')]:['body>header','body>#info','#play','#bo
 function deal(){[...$('rack').children].forEach((b,i)=>[...b.children].forEach(e=>e.animate([{opacity:0,transform:getComputedStyle(e).transform.replace('none','')+' translateY(-16px)'},{}],{duration:280,delay:70+i*28,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1.2)'})))}
 // change screens at once, while a picture of the old screen fades off the top. dir: 1 deeper in, -1 back out, 0 same place
 function swap(change,dir=0){
-  if(document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return change();
+  if(document.hidden||still())return change();
   $('ghost')?.remove();const g=document.createElement('div'),old=screenOf();g.id='ghost';g.inert=true;g.className=document.body.className;g.setAttribute('aria-hidden','true');
   old.forEach(e=>g.append(e.cloneNode(true)));const tops=old.map(e=>e.scrollTop);change();document.body.append(g);[...g.children].forEach((e,i)=>e.scrollTop=tops[i]);
   const o={duration:260,easing:'cubic-bezier(.3,.7,.3,1)'};g.animate([{opacity:1},{opacity:0,transform:`scale(${1+dir*.07})`}],{...o,fill:'forwards'}).onfinish=()=>g.remove();
   if(!atHome())deal()}
-function slide(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const v=document.createElement('div');v.className='veil';el.append(v);v.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out'}).onfinish=()=>v.remove()}
+function slide(el){if(still())return;const v=document.createElement('div');v.className='veil';el.append(v);v.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out'}).onfinish=()=>v.remove()}
 function play(n,restart,timed){const f=()=>{pause();document.body.classList.remove('home');go(n,restart,timed)};atHome()?swap(f,1):f()}
 let taps=0;
 $('logo').onclick=e=>{const b=e.target.closest('.tile');if(b){if(++taps%8===0)celebrate(G.cel);const g=b.dataset.g=b.dataset.g%10+1;b.className='tile up '+cls(g);tap('down',g);setTimeout(()=>b.classList.remove('up'),500)}};
-$('cont').onclick=()=>startOpen(target||randomWord());$('back').onclick=()=>swap(home,-1);$("rules").onclick=()=>{$("hdlg").showModal();$("hdlg").scrollTop=0};
+$('cont').onclick=()=>startOpen(target||randomWord());$('back').onclick=()=>swap(home,-1);$("rules").onclick=()=>{$("setd").close();$("hdlg").showModal();$("hdlg").scrollTop=0};
 const STARS=[.25,.5,.75,1],starsOf=(k,got)=>k?STARS.filter(q=>got>=Math.ceil(k*q)).length:0;
 const starRow=n=>`<span class="stars" role="img" aria-label="${n} of 4 stars">${STARS.map((_,i)=>`<svg viewBox="0 0 60 60" aria-hidden="true">${STAR(i<n?'#ffe14d':'#0005')}</svg>`).join('')}</span>`;
 const commonIn=x=>{const k=new Set(known(x.word));return[k.size,x.found.filter(f=>k.has(f.w)).length]};
@@ -826,8 +856,65 @@ function openUnlimited(){if(busy)return;tally();$('own').value='';$('ferr').text
 function startOpen(w,dir=1){const f=()=>{G.uw=w;G.open[w]??={open:1,n:0,word:w,uses:Array(w.length).fill(0),found:[],score:0};go(0)};
   atHome()?swap(()=>{document.body.classList.remove('home');f()},1):swap(()=>{pause();if(S)save();f()},dir)}
 $('free').onclick=$('newu').onclick=openUnlimited;
+/* ---- today's word: the same puzzle for everyone on that date. Ten new words in it pay coins once a day. Missing a day costs nothing ---- */
+const GOAL=10,DAYPAY=30;let day0={d:'',w:'',base:0,done:false},pool;
+const dateKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},dayDone=()=>Math.min(GOAL,Math.max(0,(G.open[day0.w]?.found.length||0)-day0.base));
+function today(turn){const k=dateKey();if(day0.d===k&&day0.w||day0.w&&!turn)return;
+  let s;try{s=JSON.parse(localStorage.getItem('tilework-daily'))}catch{}
+  if(s&&s.d===k&&isWord(s.w)&&LV.some(x=>x[0]===s.w)){day0={d:k,w:s.w,base:int(s.base,5000),done:s.done===true};return}
+  pool??=mixed([...new Set(LV.map(x=>x[0]))].filter(w=>w.length>=7&&w.length<=9&&!GRIM.includes(w)),rng('todays word'));
+  const n=new Date(),i=Math.round(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/DAY);let w=pool[i%pool.length];
+  for(let j=0;j<80;j++){w=pool[(i+j*131)%pool.length];const c=known(w).length,f=G.open[w]?.found.length||0;if(c>=40&&f<c/3)break}
+  day0={d:k,w,base:G.open[w]?.found.length||0,done:false};keepDay()}
+const keepDay=()=>{try{localStorage.setItem('tilework-daily',JSON.stringify(day0))}catch{}};
+const GRIM='slaughter murderer violence terrorist violated bastards molested genocide artillery cigarette traumatic screaming nightmare poisoning bleeding drowning hurting treason dementia infection disaster tragedy pneumonia starving paranoid shooter shotgun explosive explosion bankrupt underwear divorce offender despair insulting prisoner tribunal hostage wasting crushing depending violate violating violation secular gambling failure disorder mortality adverse exposing radiation bacterial bacteria communist socialist socialism fascist pathetic freaking intimate sacrifice accident ambulance hospital invasion attacking conquest regiment battalion combatant suspicion defendant attorney paranoia pollution poverty terminal casualty funeral coffin'.split(' ');
+$('today').onclick=()=>{if(!busy&&day0.w)startOpen(day0.w)};
+/* ---- ideas from the player. On the web they go straight to the maker. The tablet app has no way to send by itself, so it opens the tablet's own
+   share screen with the idea written out, and the player picks who gets it. REPLIES holds answers, by idea number, and ships with each update ---- */
+const REPLIES={};
+const KINDS={add:'Add something new',change:'Change something',easier:'Make it easier to use',broken:'Something is wrong'},IKEY='tilework-ideas';
+let box=null,native=false,kind='add',posting=false;
+const cleanIdea=x=>x&&/^[a-z0-9]{6}$/.test(x.id)&&Object.keys(KINDS).includes(x.k)&&typeof x.t==='string'&&x.t.trim()?{id:x.id,k:x.k,t:x.t.slice(0,600),at:when(x.at),v:/^[\d.]{1,12}$/.test(x.v)?x.v:'',sent:x.sent===true}:null;
+const cleanIdeas=a=>(Array.isArray(a)?a:[]).map(cleanIdea).filter(Boolean).slice(-40);
+let ideas=[];try{ideas=cleanIdeas(JSON.parse(localStorage.getItem(IKEY)))}catch{}
+const keepIdeas=()=>{try{localStorage.setItem(IKEY,JSON.stringify(ideas));return true}catch{return false}},letterOf=x=>`Tilework idea ${x.id}\n${KINDS[x.k]}\n\n${x.t}\n\nGame version ${x.v}`;
+window.canSend=()=>{native=true;if($('idlg').open)showIdeas()};window.sendFailed=()=>{$('imsg').textContent='This tablet has nothing to send it with. The idea is saved here.'};
+async function postIdeas(){if(!box||posting||!ideas.some(x=>!x.sent))return;posting=true;const going=ideas.filter(x=>!x.sent).map(x=>x.id);
+  try{const s=await box.get(),old=s.exists?cleanIdeas(JSON.parse(JSON.stringify(s.data())).items):[],all1=[...old.filter(o=>!ideas.some(x=>x.id===o.id)),...ideas].sort((a,b)=>a.at-b.at).slice(-40);
+    await box.set({items:all1.map(({sent,...x})=>x)});for(const x of ideas)if(going.includes(x.id))x.sent=true;keepIdeas();if($('idlg').open){showIdeas();$('imsg').textContent='Sent. Thank you!'}}
+  catch{if($('idlg').open)$('imsg').textContent='Saved. It will be sent the next time the game connects.'}posting=false}
+async function handOver(x){ // the app's share screen, or a copy to paste into a message
+  if(native){x.sent=true;keepIdeas();showIdeas();$('imsg').textContent='Choose who to send it to.';location.href='share-idea?t='+encodeURIComponent(letterOf(x));return}
+  let ok=true;try{await navigator.clipboard.writeText(letterOf(x))}catch{ok=false}$('imsg').textContent=ok?'Saved and copied. Paste it into a message to send it.':'Saved here. Show this list to whoever looks after the game.'}
+function showIdeas(){for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===kind);$('isend').textContent=box||native?'Send':'Save and copy';
+  $('ilist').replaceChildren(...ideas.slice().reverse().map(x=>{const l=document.createElement('li'),m=document.createElement('small'),a=REPLIES[x.id];l.append(x.t);m.textContent=a||(x.sent?'Shared. Waiting for an answer':'Saved on this device');l.append(m);
+    if(!a&&!box){const b=document.createElement('button');b.className='btn';b.dataset.i=x.id;b.textContent=native?(x.sent?'Send again':'Send'):'Copy';l.append(b)}return l}))}
+$('idea').onclick=()=>{$('imsg').textContent='';showIdeas();$('idlg').showModal();$('idlg').scrollTop=0;try{localStorage.setItem(IKEY+'-seen',answered().join())}catch{}};
+const answered=()=>ideas.filter(x=>REPLIES[x.id]).map(x=>x.id),freshAnswer=()=>{let s='';try{s=localStorage.getItem(IKEY+'-seen')||''}catch{}return answered().some(i=>!s.split(',').includes(i))};
+$('idlg').addEventListener('close',()=>{if(atHome())home()});
+$('kinds').onclick=e=>{const k=e.target.dataset?.k;if(k){kind=k;showIdeas()}};
+$('ilist').onclick=e=>{const x=ideas.find(x=>x.id===e.target.dataset?.i);if(x)handOver(x)};
+$('isend').onclick=()=>{const t=$('itext').value.replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim();if(t.length<4)return $('imsg').textContent='Write a few words first.';
+  const x={id:(Math.random().toString(36).slice(2)+'000000').slice(0,6),k:kind,t:t.slice(0,600),at:Date.now(),v:VERSION,sent:false};ideas.push(x);ideas=ideas.slice(-40);keepIdeas();$('itext').value='';showIdeas();
+  if(box){$('imsg').textContent='Sending';postIdeas()}else handOver(x)};
+/* ---- records ---- */
+$('rank').onclick=()=>{if(busy)return;const O=Object.values(G.open),all0=[...O.flatMap(x=>x.found),...Object.values(G.runs).flatMap(x=>x.found)],long=all0.reduce((a,f)=>f.w.length>a.length?f.w:a,''),top=O.flatMap(x=>x.found).reduce((a,f)=>f.pts>a.pts?f:a,{w:'',pts:0}),big=O.reduce((a,x)=>x.found.length>a.found.length?x:a,{word:'',found:[]});
+  $('recs').innerHTML=[['Longest word',long?long.toUpperCase():'None yet'],['Best word',top.w?`${top.w.toUpperCase()}, ${top.pts}`:'None yet'],['Most found in one word',big.word?`${big.found.length} in ${big.word.toUpperCase()}`:'None yet'],['Words with all four stars',O.filter(x=>(x.st||0)>3).length],["Today's words finished",Math.floor((G.got.daily||0)/DAYPAY)],['Levels complete',Object.keys(G.best).length]].map(([a,b])=>`<li>${a}<b>${b}</b></li>`).join('');$('recd').showModal();$('recd').scrollTop=0};
+/* ---- settings ---- */
+function showSet(){for(const b of $('vols').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.v===PREF.vol);for(const b of $('calms').querySelectorAll('button'))b.setAttribute('aria-pressed',!!+b.dataset.m===PREF.calm)}
+const keepSet=()=>{showSet();try{localStorage.setItem('tilework-set',JSON.stringify(PREF))}catch{}};
+$('opts').onclick=()=>{showSet();$('setd').showModal();$('setd').scrollTop=0};
+$('vols').onclick=e=>{const v=+e.target.dataset?.v;if(!v)return;PREF.vol=v;if(vol0)vol0.gain.value=v;keepSet();tap('big',5)};
+$('calms').onclick=e=>{const m=e.target.dataset?.m;if(!m)return;PREF.calm=m==='1';document.documentElement.classList.toggle('calm',PREF.calm);keepSet()};
+/* ---- meanings: loaded the first time a found word is tapped ---- */
+let book,reading;
+const read0=()=>reading??=fetch('meanings.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const f=new Map();for(const b in d.forms)for(const w of d.forms[b].split(' '))f.set(w,b);book={m:new Map(Object.entries(d.meanings)),f}}).catch(()=>{reading=null});
+async function define(w){$('dword').textContent=w;$('dform').textContent='';$('dmean').textContent=book?'':'Looking it up';$('def').showModal();if(!book)await read0();if($('dword').textContent!==w)return;
+  if(!book){$('dmean').textContent='The meanings could not be loaded. Try again in a moment.';return}
+  const b=book.f.get(w);$('dform').textContent=b?`A form of ${b.toUpperCase()}`:'';const m=book.m.get(b||w);$('dmean').textContent=m?m[0].toUpperCase()+m.slice(1)+(/[.…]$/.test(m)?'':'.'):all.has(w)?'This one is in the word list, but it has no meaning written down here.':''}
+$('slots').onclick=e=>{const f=e.target.closest('[data-f]');if(f)define(f.dataset.f)};$('past').onclick=e=>{const l=e.target.closest('li');if(l)define(l.textContent)};
 $('ulist').onclick=e=>{const b=e.target.closest('[data-w]');if(b){$('fdlg').close();startOpen(b.dataset.w)}};
-function randomWord(a=7,b=8){const p=LV.map(x=>x[0]).filter(w=>w.length>=a&&w.length<=b&&w!=='slaughter'&&!G.open[w]?.found.length);let w='painter';for(let i=0;i<60&&p.length;i++){w=p[Math.random()*p.length|0];if(known(w).length>=(b<7?18:30))break}return w}
+function randomWord(a=7,b=8){const p=LV.map(x=>x[0]).filter(w=>w.length>=a&&w.length<=b&&!GRIM.includes(w)&&!G.open[w]?.found.length);let w='painter';for(let i=0;i<60&&p.length;i++){w=p[Math.random()*p.length|0];if(known(w).length>=(b<7?18:30))break}return w}
 $('urand').onclick=e=>{const d=e.target.dataset.r;if(d){$('fdlg').close();startOpen(randomWord(...d.split(',').map(Number)))}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.addEventListener('visibilitychange',()=>{if(!S||atHome())return;if(document.hidden){pause();save();push(true)}else{resume();save()}});
@@ -883,18 +970,18 @@ function draw(msg){
   $('clock').hidden=!S.timed||S.done;$('play').classList.toggle('done',!!S.done);$('orig').disabled=order.every((v,k)=>v===k);
 }
 function boardOpen(now){ // unlimited: found words grouped by length, with how many common ones are left
-  const k=known(S.word),K=new Set(k),got=new Set(S.found.map(f=>f.w)),hit=k.filter(w=>got.has(w)).length,n=Math.max(S.st||0,starsOf(k.length,hit)),next=STARS[n],rare=S.found.length-hit;
+  const k=known(S.word),K=new Set(k),got=new Set(S.found.map(f=>f.w)),hit=k.filter(w=>got.has(w)).length,n=Math.max(S.st||0,starsOf(k.length,hit)),next=STARS[n],lo=n?Math.ceil(k.length*STARS[n-1]):0,rare=S.found.length-hit;
   $('slots').className='open';$('past').hidden=$('end').hidden=true;$('goal').hidden=false;
-  $('goal').innerHTML=`${starRow(n)} ${hit} of ${k.length} common words${rare?`, plus ${rare} rare`:''}. ${next?`Next star at ${Math.ceil(k.length*next)}, for ${starPay(k.length,n+1)-starPay(k.length,n)} coins.`:'You found every one. Rare words still count.'}<div><i style="width:${k.length?hit/k.length*100:0}%"></i></div>`;
+  $('goal').innerHTML=`${starRow(n)} ${hit} of ${k.length} common words${rare?`, plus ${rare} rare`:''}. ${next?`${Math.ceil(k.length*next)-hit} more for the next star and ${starPay(k.length,n+1)-starPay(k.length,n)} coins.`:'You found every one. Rare words still count.'}<div><i style="width:${next?Math.max(0,(hit-lo)/(Math.ceil(k.length*next)-lo)*100):100}%"></i></div>${S.word===day0.w?`<p>${day0.done?`Today's word is done. Keep going if you like.`:`Today's word: ${dayDone()} of ${GOAL} new words for ${DAYPAY} coins`}</p>`:''}${next?'':'<div class="row"><button class="btn go" data-a="new">New word</button></div>'}`;
   const lens=[...new Set([...k,...got].map(w=>w.length))].sort((a,b)=>a-b);
-  $('slots').innerHTML=lens.map(L=>{const f=S.found.filter(f=>f.w.length===L).sort((a,b)=>a.w<b.w?-1:1),left=k.filter(w=>w.length===L&&!got.has(w)).length;
+  $('slots').innerHTML=(S.found.length?'<p class="tip"><span>Tap a word to see what it means</span></p>':'')+lens.map(L=>{const f=S.found.filter(f=>f.w.length===L).sort((a,b)=>a.w<b.w?-1:1),left=k.filter(w=>w.length===L&&!got.has(w)).length;
     return `<h2>${L} letters <small>${left?left+' common left':'all common found'}</small></h2><div class="ws">${f.map(f=>`<div class="w${f.w===now?' new':''}" data-f="${f.w}" aria-label="${f.w}, ${f.pts} points">${[...f.w].map((c,i)=>`<span class="${cls(f.lv[i])}" style="--i:${i}">${c}</span>`).join('')}</div>`).join('')}</div>`}).join('')}
 function board(now){
   if(S.open)return boardOpen(now);$('slots').className='';
   const n=S.word.length,W=$('slots').clientWidth||328,col=W>=704?(W-24)/2:W;
   $('slots').style.setProperty('--c',Math.min(28,Math.floor((col-52)/n)-2)+'px');
   $('slots').innerHTML=Array.from({length:S.slots},(_,k)=>{const f=S.found.find((f,j)=>rowOf(f,j)===k),q=minOf(k);
-    return `<div class="w${f&&f.w===now?' new':''}" aria-label="${f?f.w+', '+f.pts+' points':'Blank row, '+q+' or more letters'}">`+Array.from({length:f?f.w.length:n},(_,i)=>`<span ${f?`class="${cls(f.lv[i])}"`:q>3&&i<q?'class="need"':''} style="--i:${i}">${f?f.w[i]:''}</span>`).join('')+(f?`<b>+${f.pts}</b>`:q>3?`<em>${q}+</em>`:'')+'</div>'}).join('');
+    return `<div class="w${f&&f.w===now?' new':''}"${f?` data-f="${f.w}"`:''} aria-label="${f?f.w+', '+f.pts+' points':'Blank row, '+q+' or more letters'}">`+Array.from({length:f?f.w.length:n},(_,i)=>`<span ${f?`class="${cls(f.lv[i])}"`:q>3&&i<q?'class="need"':''} style="--i:${i}">${f?f.w[i]:''}</span>`).join('')+(f?`<b>+${f.pts}</b>`:q>3?`<em>${q}+</em>`:'')+'</div>'}).join('');
   const past=before().sort((a,b)=>b.length-a.length||(a<b?-1:1));
   $('past').hidden=!past.length;$('past').querySelector('h2').textContent=`Found on earlier attempts (${past.length})`;const lock=new Set(shut()),racing=S.timed&&!S.done,spareW=past.filter(w=>!lock.has(w));
   $('past').querySelector('ul').innerHTML=past.filter(w=>!racing||S.free||lock.has(w)).map(w=>`<li${lock.has(w)?' class="shut"':''}>${w}</li>`).join('');
@@ -918,7 +1005,7 @@ function tick(){if(!S?.timed||S.done||S.rem!=null||atHome())return;const left=Ma
   if(s!==lastSec){lastSec=s;if(s<=10&&s>0)key('up')}
   if(!left){S.done=S.over=true;sel=[];key('no');draw();board();$('board').scrollTo({top:0});save()}}
 setInterval(tick,200);
-$('goal').onclick=$('end').onclick=e=>{const a=e.target.dataset.a;if(a==='re')swap(()=>go(S.n,true));if(a==='time'){if(S.found.length&&!S.done&&!e.target.dataset.ok){e.target.dataset.ok=1;return e.target.textContent='Clear these rows and start?'}swap(()=>go(S.n,true,true))}if(a==='on'){S.done=S.over=false;S.timed=0;draw();board();save()}if(a==='next')swap(()=>go(S.n+1),1);if(a==='map')swap(home,-1);if(a==='open')startOpen(S.word)};
+$('goal').onclick=$('end').onclick=e=>{const a=e.target.dataset.a;if(a==='re')swap(()=>go(S.n,true));if(a==='time'){if(S.found.length&&!S.done&&!e.target.dataset.ok){e.target.dataset.ok=1;return e.target.textContent='Clear these rows and start?'}swap(()=>go(S.n,true,true))}if(a==='on'){S.done=S.over=false;S.timed=0;draw();board();save()}if(a==='next')swap(()=>go(S.n+1),1);if(a==='map')swap(home,-1);if(a==='open')startOpen(S.word);if(a==='new')startOpen(randomWord())};
 function toggle(i){if(busy||S.done)return;clearTimeout(msgT);const k=sel.indexOf(i);k<0?sel.push(i):sel.splice(k,1);tap('down',sel.length);draw()}
 function shake(){const t=$('tray');t.classList.remove('no');void t.offsetWidth;t.classList.add('no');key('no')}
 function say(m,bad,ms=2600){sel=[];draw(m);if(bad)shake();clearTimeout(msgT);msgT=setTimeout(()=>{if(!sel.length)draw()},ms)}
@@ -931,10 +1018,10 @@ function enter(){
   if(S.found.some(f=>f.w===w))return say(W+' is already in',true);
   if(locked(w))return say(W+' was used when you completed this level',true);
   if(!all.has(w))return say(W+' is not in the dictionary',true);
-  if(S.open){const had=S.st||0,rank=rankOf(career()),was=coins(),p=worth(),u=sel;S.found.push({w,lv:u.map(lv),pts:p});S.score+=p;u.forEach(i=>S.uses[i]++);tap('big',u.length);tally();
+  if(S.open){const had=S.st||0,rank=rankOf(career()),was=coins(),p=worth(),u=sel;S.found.push({w,lv:u.map(lv),pts:p});S.score+=p;u.forEach(i=>S.uses[i]++);tap('big',u.length);const dayHit=w&&S.word===day0.w&&!day0.done&&dayDone()>=GOAL;if(dayHit){day0.done=true;G.got.daily=(G.got.daily||0)+DAYPAY;keepDay()}tally();
     const now=rankOf(career()),up=now>rank,star=S.st>had,c=coins()-was;
-    say(up?`${W} +${p}. ${star?`Star ${S.st} of 4, and rank ${now}!`:`You reached rank ${now}!`} ${c} coins`:star?`${W} +${p}. Star ${S.st} of 4! ${c} coins`:`${W} +${p}${known(S.word).includes(w)?'':', a rare one'}, ${c} coin${c>1?'s':''}`,false,up||star?5000:2600);
-    if(up||star){celebrate(G.cel);key('win',.35);key('coin',.9)}
+    say(dayHit?`${W} +${p}. Today's word is done! ${c} coins`:up?`${W} +${p}. ${star?`Star ${S.st} of 4, and rank ${now}!`:`You reached rank ${now}!`} ${c} coins`:star?`${W} +${p}. Star ${S.st} of 4! ${c} coins`:`${W} +${p}${known(S.word).includes(w)?'':', a rare one'}, ${c} coin${c>1?'s':''}`,false,dayHit||up||star?5000:2600);
+    if(dayHit||up||star){celebrate(G.cel);key('win',.35);key('coin',.9)}
     u.forEach(i=>tileEl(i).classList.add('up'));board(w);show($('slots').querySelector(`[data-f="${w}"]`),20);return save()}
   const row=rowFor(w.length);if(row<0)return say(`The rows left need ${Math.min(...openRows().map(minOf))} or more letters`,true);
   const pts=worth(),used=sel;
@@ -952,10 +1039,12 @@ function enter(){
   else show($('slots').children[row],44);
   save();
 }
+let clue=null; // the word being hinted at. Asking again shows one more of its letters
 function hint(){
   if(busy||S.done)return;const hard=Math.max(...openRows().map(minOf)),every=known(S.word).filter(w=>!S.found.some(f=>f.w===w)&&!locked(w)&&rowFor(w.length)>=0),strict=every.filter(w=>w.length>=hard),left=strict.length?strict:every,long=left.filter(w=>w.length>3),p=long.length?long:left;
   if(!p.length){if(S.free||!shut().length)return say('No more hints here');S.free=true;board();save();return say('Your earlier words are open again',false,6000)}
-  const w=p[Math.random()*p.length|0];if(coins()<HINT)return say(`Hints cost ${HINT} coins. You have ${coins()}`,true);spend(HINT);say(`Try ${w.length} letters starting with ${w.slice(0,2).toUpperCase()}`,false,12000);board();save();
+  const more=clue&&clue.of===S.word&&every.includes(clue.w);if(more&&clue.n>=clue.w.length)return say(`The word is ${clue.w.toUpperCase()}`,false,20000);if(coins()<HINT)return say(`Hints cost ${HINT} coins. You have ${coins()}`,true);spend(HINT);if(more)clue.n++;else clue={of:S.word,w:p[Math.random()**1.7*p.length|0],n:2}; // familiar words come first in the list
+  const w=clue.w,W=w.toUpperCase();say(clue.n>=w.length?`The word is ${W}`:`${w.length} letters: ${[...W].map((c,i)=>i<clue.n?c:'_').join(' ')}`,false,20000);board();save();
 }
 let armed;
 function restart(){if(busy)return;const b=$('again');
@@ -987,7 +1076,7 @@ $('f').onsubmit=e=>{e.preventDefault();const w=$('own').value.trim().toLowerCase
 
 /* ---- move progress by code: the same documents the account save uses, merged the same way ---- */
 const safe=o=>o===null||typeof o==='boolean'||(typeof o==='number'&&isFinite(o))||(typeof o==='string'&&/^[\w:.-]{0,40}$/.test(o))||(typeof o==='object'&&Object.entries(o).every(([k,v])=>/^\w{1,40}$/.test(k)&&k!=='__proto__'&&safe(v)));
-$('move').onclick=()=>{if(busy)return;$('mcode').value='';$('mmsg').textContent='';$('mdlg').showModal()};
+$('move').onclick=()=>{if(busy)return;$('setd').close();$('mcode').value='';$('mmsg').textContent='';$('mdlg').showModal()};
 $('mcopy').onclick=async()=>{const code='TW1.'+btoa(JSON.stringify(packs()));try{await navigator.clipboard.writeText(code);$('mmsg').textContent='Copied. Paste it on the other device.'}
   catch{$('mcode').value=code;$('mcode').focus();$('mcode').select();$('mmsg').textContent='Copy the selected code above.'}};
 $('mload').onclick=()=>{let d;try{const t=$('mcode').value.replace(/\s+/g,'');if(!t.startsWith('TW1.'))throw 0;if(t.length>4e6)throw 0;d=JSON.parse(atob(t.slice(4)));if(!d.core||!safe(d))throw 0}catch{return $('mmsg').textContent='That code is not complete. Copy it again and paste all of it.'}
@@ -1063,7 +1152,7 @@ $('lbuy').onclick=()=>{if(!$('look').open)return;$('look').close();choose($('lbu
 
 function celebrate(id,stage){ // sets the stage for one effect's show(), then clears it away
   const host=stage||($('party').open?$('party'):$('store').open?$('store'):document.body),inShop=!stage&&host!==document.body;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){if(stage)$('mtray').textContent='Win effects are off: reduced motion';else if(host.id==='store')$('shopmsg').textContent='Your device is set to reduce motion, so win effects stay off.';return}
+  if(still()){if(stage)$('mtray').textContent='Win effects are off while movement is calm';else if(host.id==='store')$('shopmsg').textContent='Movement is set to calm, so win effects stay off. You can change that in Settings and help.';return}
   $('fx')?.remove();const fx=document.createElement('div'),W=stage?stage.clientWidth:innerWidth/(inShop?UD:1),H=stage?stage.clientHeight:innerHeight/(inShop?UD:1);fx.id='fx';fx.setAttribute('aria-hidden','true');host.append(fx);
   const add=html=>{fx.insertAdjacentHTML('beforeend',html);return fx.lastElementChild},n=v=>+v.toFixed(3);
   const k={W,H,R:(a,b)=>a+Math.random()*(b-a),
@@ -1086,7 +1175,7 @@ function choose(id){const tab=kindOf(id),isSet=tab==='set',x=listOf(tab).find(x=
   G.setAt=Date.now();const y=$('store').scrollTop;dress();home();goods(msg);$('store').scrollTop=y;save()}
 $('tabs').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t&&t!==tab){tab=t;goods();slide($('goods'))}};
 $('shop').onclick=openShop;$('leave').onclick=()=>$('store').close();
-$('seenb').onclick=()=>$('past').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('seenb').onclick=()=>$('past').scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});
 /* ---- controls: tiles act on press, so the sound lands with the finger ---- */
 let pressed=0;
 $('rack').onpointerdown=e=>{const b=e.target.closest('.tile');if(b&&e.button===0){pressed=Date.now();toggle(+b.dataset.i)}};
