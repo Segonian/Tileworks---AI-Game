@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IL3crmBy/M238ljS1/7wuAbhQ+vTOdZIEH/w2RQlHeY=' 'sha256-slRXXdhE/VwTkxWNuNsn7UiYX0Gp94UkU/U1pJcaXno='; style-src 'self' 'unsafe-inline'; img-src data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tilework word game</title>
 <meta name="claude:search" content="A word game with letter tiles. In the main unlimited mode you find as many real words as you can inside one word, with no clock, earning stars, coins and player ranks. Tiles change color and score more each time they are used. A ladder of level challenges with limited rows and timed runs is optional. Coins buy themed backgrounds, tile shapes, key sounds, colors and win effects such as cats, baseball and space. Similar to anagram games, Text Twist or Wordscapes.">
@@ -52,10 +53,12 @@ dialog::backdrop{opacity:0;transition:opacity .22s,overlay .22s allow-discrete,d
 <p id="full" role="alert" hidden>This tablet is almost out of storage. Please free some space so your progress keeps saving.</p>
 <button class="btn go" id="newver" hidden>Update ready. Tap to get it</button>
 <button id="cont" class="btn go" disabled>Loading</button>
+<button class="btn" id="party0" hidden></button>
 <div id="menu"><button class="btn" id="free">Choose a word</button><button class="btn" id="map"></button><button class="btn" id="shop">Shop</button><button class="btn" id="rules">How to play</button></div>
 <div id="menu2"><button class="btn" id="snd" aria-pressed="true">Sound on</button><button class="btn" id="move">Move progress</button></div>
 <p id="kept" role="status"></p></div>
 </div></section>
+<div id="season" aria-hidden="true" hidden></div>
 
 <style>
 header{flex:none;background:var(--deep) var(--arth,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%234c6ee0' stroke-width='1.5' opacity='.6'%3E%3Cpath d='M0 0h56v56H0z'/%3E%3Ccircle cx='0' cy='0' r='18'/%3E%3Ccircle cx='56' cy='0' r='18'/%3E%3Ccircle cx='0' cy='56' r='18'/%3E%3Ccircle cx='56' cy='56' r='18'/%3E%3Cpath d='M28 8q9 11 0 20q-9-9 0-20zM28 48q9-11 0-20q-9 9 0 20zM8 28q11 9 20 0q-9-9-20 0zM48 28q-11 9-20 0q9-9 20 0z' fill='%234c6ee0' fill-opacity='.35'/%3E%3C/g%3E%3C/svg%3E")) center/var(--as,56px)}
@@ -82,6 +85,7 @@ header .btn{flex:none;padding:0 16px}#where{font:400 22px/1.1 var(--big);color:#
 .sk .tile i{background:var(--k);color:var(--t);border-radius:7px;padding:1px 3px}.sk .tile .m{left:-2px;top:-2px}.sk .tile .v{right:-2px;bottom:-1px}
 .s-paw .tile{padding-top:calc(var(--w,58px)*.42)!important}.s-paw .tile .m{top:auto}.s-paw .tile i{bottom:-7px!important}.s-paw{row-gap:12px!important;padding-bottom:4px}
 .s-mound .tile{padding:0 0 calc(var(--w,58px)*.1)!important}
+.s-h-ny-t .tile,.s-h-pat-t .tile,.s-h-thx-t .tile{padding:0 0 calc(var(--w,58px)*.05)!important}.s-h-val-t .tile{padding:0 0 calc(var(--w,58px)*.2)!important}.s-h-mom-t .tile{padding:0 calc(var(--w,58px)*.1) calc(var(--w,58px)*.08) 0!important}.s-h-jul-t .tile{padding:0!important}.s-h-jul-t .tile b{font-size:.86em}
 .s-key .tile{padding:0 0 calc(var(--w,58px)*.12)!important}
 /* long words: slim tiles so the word stays on one line, with the numbers above and below the letter */
 .tiny .tile{aspect-ratio:auto;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0!important;font-size:calc(var(--w)*.72)}
@@ -199,7 +203,7 @@ textarea{width:100%;border-radius:10px;border:2px solid var(--line);background:v
 <li>Level points are separate from your rank. They open more levels: tap a locked one to see what it needs. With enough points you can go up to 3 levels past one you are stuck on.</li>
 <li>Levels pay 1 coin per 2 points. Replays need new words, because words from a completed attempt are locked there until nearly all are used.</li>
 <li>Timed level runs are optional and add 50 to 100% bonus points.</li>
-<li>Leave whenever you like. Everything keeps your words, and a timed run pauses.</li></ul>
+<li>Leave whenever you like. Everything keeps your words, and a timed run pauses.</li><li>In the week before each big holiday the menu dresses up, the shop has a special shelf, and there is a holiday game. The first round you finish each day pays 50 coins, and later rounds pay 20.</li></ul>
 <div class="row"><button class="go" data-close>Got it</button></div></dialog>
 
 <style>
@@ -215,9 +219,48 @@ textarea{width:100%;border-radius:10px;border:2px solid var(--line);background:v
 #dt2{display:flex;justify-content:space-between}#dt2 span{color:var(--sun)}
 #shopmsg:empty{display:none}#shopmsg{position:sticky;bottom:0;background:var(--deep);padding:8px 0;margin:10px 0 0;font-size:15px;color:var(--sun)}
 </style>
+<style>
+/* holidays: decorations stay behind the menu and never take a tap */
+#season[hidden]{display:none!important}#season{position:fixed;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:0}.home #season{display:block}.home #home{position:relative;z-index:1}
+#season>*{position:absolute;display:block}#season svg{display:block;overflow:visible}#season span span{display:block}
+.fl{top:0;animation:fl var(--d) linear var(--w) infinite}.fl>span{animation:sway calc(var(--d)/4) ease-in-out infinite alternate}
+@keyframes fl{from{transform:translateY(-14vh)}to{transform:translateY(112vh)}}@keyframes sway{from{transform:translateX(-22px) rotate(-22deg)}to{transform:translateX(22px) rotate(22deg)}}
+.ri{top:0;animation:ri var(--d) linear var(--w) infinite}.ri>span{animation:sway calc(var(--d)/4) ease-in-out infinite alternate}@keyframes ri{from{transform:translateY(112vh)}to{transform:translateY(-14vh)}}
+.cr{left:0;animation:cr var(--d) linear var(--w) infinite backwards}@keyframes cr{from{transform:translateX(-30vw)}55%,to{transform:translateX(125vw)}}
+.cr.bk{animation-name:bk}@keyframes bk{from{transform:translateX(125vw)}55%,to{transform:translateX(-30vw)}}
+.cr>span{animation:var(--m,bob) var(--b,1.1s) ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-9px) rotate(-5deg)}to{transform:translateY(9px) rotate(5deg)}}@keyframes hop{from{transform:translateY(0) rotate(5deg)}to{transform:translateY(-46px) rotate(-7deg)}}
+.pf{animation:pf var(--d) ease-out var(--w) infinite backwards}@keyframes pf{from{transform:scale(.05);opacity:0}12%{opacity:1}45%{transform:scale(1);opacity:1}70%,to{transform:scale(1.12);opacity:0}}
+.pk{bottom:0;animation:pk var(--d) ease-in-out var(--w) infinite backwards}@keyframes pk{from,8%,42%,to{transform:translateY(105%)}15%{transform:translateY(12%)}20%,32%{transform:translateY(20%) rotate(4deg)}26%{transform:translateY(16%) rotate(-5deg)}}
+.gr{bottom:-4px;transform-origin:50% 100%;animation:gr 2.8s ease-in-out var(--w) infinite alternate}@keyframes gr{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.tw{animation:tw 1.6s ease-in-out var(--w) infinite alternate}@keyframes tw{from{opacity:.35}to{opacity:1}}
+body:has(dialog[open]) #season *{animation-play-state:paused}
+#party0[hidden]{display:none}#home #party0{min-height:74px;display:flex;align-items:center;gap:10px;padding:0 12px;white-space:normal;text-align:left;font:400 20px/1.15 var(--big);background:#fffdf6;border-color:#fffdf6;color:#1b2f7d}#party0 span{flex:1}#party0 small{display:block;font:700 14px/1.3 Figtree,sans-serif}#party0 svg{width:52px;height:52px;padding:6px;background:var(--deep);border-radius:12px;flex:none}
+#shop small{display:block;font:700 13px/1.25 Figtree,sans-serif;color:var(--soft)}
+#tabs .wide1{grid-column:1/-1;border-color:var(--sun)}#shelf{grid-column:1/-1;margin:0;color:var(--soft);font-size:15px}
+/* the holiday games */
+#party{width:min(430px,calc(100% - 24px));zoom:var(--up,var(--ud,1))}#party h3{margin:0 0 8px}#phow{margin:0 0 8px;font-size:15px;line-height:1.35;color:var(--soft)}
+#pscene{border-radius:12px;overflow:hidden;background:var(--well)}#pscene>svg{display:block;width:100%;height:auto}#pscene .pop{animation:ppop .6s cubic-bezier(.2,.9,.3,1.4) backwards;transform-box:fill-box;transform-origin:50% 50%}@keyframes ppop{from{transform:scale(.05)}}
+#pmsg{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:17px;line-height:1.25;margin:6px 0;color:#fff}#pmsg:empty{display:none}#pend{margin-top:12px}#pmsg.no{animation:no .35s}
+#pin .row{margin-top:12px}#pin .row button{min-height:50px;flex:1 1 0}#pin .row .go{flex:1.5 1 0}
+#ptray{display:flex;align-items:center;justify-content:center;gap:4px;height:54px;border-radius:12px;background:var(--well);margin-bottom:12px}#ptray span{flex:0 1 34px;height:40px;border-radius:6px;display:grid;place-items:center;background:#ffe14d;color:#3d3000;font:400 21px/1 var(--big)}#ptray .gap{background:none;box-shadow:inset 0 -3px 0 var(--line)}
+#prack{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px}#prack .tile i{display:none}#prack .lucky{filter:drop-shadow(0 0 7px #ffe14d) drop-shadow(0 0 3px #ffe14d)}
+#pkeys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#pkeys button{height:50px;padding:0;border-radius:9px;border:0;background:#fffdf6;color:#341c47;font:400 22px/1 var(--big)}#pkeys button:disabled{background:var(--well);color:var(--line)}#pkeys .yes:disabled{background:#ffe14d;color:#3d3000}
+#pword{display:flex;justify-content:center;gap:5px;margin-bottom:12px}#pword span{flex:0 1 38px;height:48px;border-radius:7px;display:grid;place-items:center;background:var(--well);box-shadow:inset 0 -3px 0 var(--sun);font:400 26px/1 var(--big)}
+#pgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;touch-action:none;user-select:none;-webkit-user-select:none}#pgrid button{border:0;padding:0;aspect-ratio:1;border-radius:8px;background:#fffdf6;color:#20264f;font:400 22px/1 var(--big)}#pgrid .a{background:#ffe14d;outline:3px solid #fff}#pgrid .f0{background:#ffb3cf}#pgrid .f1{background:#ffd98a}#pgrid .f2{background:#a9e6b3}#pgrid .f3{background:#a8dcff}#pgrid .f4{background:#d6c0ff}#pgrid .f5{background:#ffc3a0}
+#plist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 0;padding:0;list-style:none}#party #plist li{margin:0;display:flex;align-items:center;gap:4px;background:var(--well);border-radius:9px;padding:4px 5px;font-weight:700;font-size:13px;min-height:40px}#plist svg{width:28px;height:28px;flex:none}#plist .got{color:var(--sun)}#plist li:not(.got) svg{filter:grayscale(1) brightness(.6)}
+@media(max-width:480px){#party #plist li{font-size:12px;gap:2px;padding:4px 3px}#plist svg{width:20px;height:20px}}
+#pend{text-align:center}#pend strong{display:block;font:400 24px/1.2 var(--big);margin-bottom:4px}#pend .paid{color:var(--sun);font-weight:700}
+.wide #party{width:min(660px,calc(100% - 24px))}.wide #pbody:not(.seek){display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:center}.wide #pbody.seek{display:grid;grid-template-columns:330px 1fr;gap:0 16px;align-items:center}.wide #pbody.seek #plist{grid-template-columns:1fr}
+.wide #pbody:not(.seek) #pscene{grid-row:1/3}
+#pick button{width:100%;margin-bottom:8px;display:flex;align-items:center;gap:10px;text-align:left;padding:4px 10px;white-space:normal}#pick svg{width:40px;height:40px;flex:none}#pick small{display:block;font-weight:500;color:var(--soft)}
+</style>
+<dialog id="party" aria-labelledby="pt"><h3 id="pt" tabindex="-1" autofocus style="outline:0"></h3><p id="phow"></p>
+<div id="pbody"><div id="pscene"></div><div><div id="pmsg" role="status"></div><div id="pin"></div></div></div>
+<div class="row"><button data-close>Back to menu</button></div></dialog>
+<dialog id="pick" aria-labelledby="pkt"><h3 id="pkt">Look at a holiday</h3><p>See any holiday's menu, shop shelf and game early. Nothing can be bought or earned while looking.</p><div id="plook"></div><div class="row"><button data-close>Close</button></div></dialog>
 <style id="paint"></style>
 <dialog id="store" aria-labelledby="dt2"><h3 id="dt2">Shop<span id="bal"></span></h3>
-<div id="tabs" role="tablist"><button class="btn" role="tab" data-t="set">Sets</button><button class="btn" role="tab" data-t="bg">Backgrounds</button><button class="btn" role="tab" data-t="skin">Tiles</button><button class="btn" role="tab" data-t="snd">Sounds</button><button class="btn" role="tab" data-t="pal">Colors</button><button class="btn" role="tab" data-t="cel">Win effects</button></div>
+<div id="tabs" role="tablist"><button class="btn wide1" role="tab" data-t="ev" id="tev" hidden></button><button class="btn" role="tab" data-t="set">Sets</button><button class="btn" role="tab" data-t="bg">Backgrounds</button><button class="btn" role="tab" data-t="skin">Tiles</button><button class="btn" role="tab" data-t="snd">Sounds</button><button class="btn" role="tab" data-t="pal">Colors</button><button class="btn" role="tab" data-t="cel">Win effects</button></div>
 <div id="goods"></div><p id="shopmsg" role="status"></p>
 <div class="row"><button id="leave" class="go">Back to menu</button></div></dialog>
 
@@ -451,15 +494,147 @@ const SETS=[
  {id:'dino',name:'Dino land',of:{bg:'dinos',skin:'clay',snd:'s-stomp',cel:'w-dinos'}},
  {id:'space',name:'Lift off',of:{bg:'space',skin:'planet',snd:'s-laser',cel:'w-stars'}}
 ];
+
+/* ---- holidays. Each one opens a week early: a menu full of decorations, a shop shelf and a game of its own ---- */
+const HEART=(c,s=1)=>`<path transform="translate(${30-30*s} ${30-30*s}) scale(${s})" fill="${c}" d="M30 53Q6 36 6 20Q8 7 20 8Q28 9 30 17Q32 9 40 8Q52 7 54 20Q54 36 30 53z"/>`;
+const BURST=(a,b=a)=>`<g fill="none" stroke-width="3" stroke-linecap="round">${[...Array(12)].map((_,i)=>`<path stroke="${i%2?b:a}" transform="rotate(${i*30} 30 30)" d="M30 ${i%2?14:18}V${i%2?8:4}"/>`).join('')}</g><g fill="${a}">${[...Array(6)].map((_,i)=>`<circle transform="rotate(${i*60+15} 30 30)" cx="30" cy="20" r="2"/>`).join('')}</g>`;
+const BAUBLE=(c,d='#fff6')=>`<rect x="25" y="6" width="10" height="8" rx="2" fill="#e9c35a"/><path d="M30 6q-5-6 0-6q5 0 0 6" ${st('#e9c35a',2)}/><circle cx="30" cy="34" r="21" fill="${c}"/><path d="M10 30q10 8 20 0t20 0" ${st(d,4)}/><ellipse cx="22" cy="24" rx="5" ry="3" fill="#fff" opacity=".55" transform="rotate(-35 22 24)"/>`;
+const CANE='<path d="M20 54V20q0-13 12-13t12 13v4" '+st('#fff',10)+'/><path d="M15 48l10-6M15 36l10-6M16 22l9-2M25 9l5 8M39 9l-3 8M39 21l10-1" '+st('#e2323f',4)+'/>';
+const GIFT=(c,r)=>`<rect x="8" y="24" width="44" height="30" rx="3" fill="${c}"/><rect x="5" y="17" width="50" height="11" rx="3" fill="${c}"/><path d="M5 28h50" stroke="#0003" stroke-width="2"/><rect x="26" y="17" width="8" height="37" fill="${r}"/><path d="M30 17Q14 16 15 8q3-7 15 9Q42 1 45 8q1 8-15 9z" ${st(r,4)}/>`;
+const HOLLY='<path fill="#2fa35c" d="M29 34Q22 24 25 18l-7-1l-2-7l-7 1l-6-5l3 9l-3 6l8 2l1 8l7-1q3 5 10 4zM31 34q7-10 4-16l7-1l2-7l7 1l6-5l-3 9l3 6l-8 2l-1 8l-7-1q-3 5-10 4z"/><g fill="#e2323f"><circle cx="24" cy="39" r="7"/><circle cx="36" cy="39" r="7"/><circle cx="30" cy="48" r="7"/></g>';
+const SLEIGH='<path d="M4 47h30M8 47l3-8M28 47l-3-8M34 47q6 0 6-6" '+st('#e9c35a',2.5)+'/><path fill="#d5323c" d="M3 20q5 0 6 9h16q7 0 8-9h4q1 20-10 20H11Q4 38 3 20z"/><path fill="#7a4a2a" d="M9 29q-2-12 7-14q10 1 9 14z"/><circle cx="25" cy="15" r="5" fill="#ffd9b8"/><path fill="#fff" d="M21 17q4 8 9 0q-1 9-6 9t-3-9z"/><path fill="#d5323c" d="M20 13q3-9 10-5l-4 1l4 4z"/><path d="M36 26l8 0" '+st('#e9c35a',1.5)+'/><g fill="#a8713f"><path d="M42 26q6-4 11 0l3-8l3 5l-4 6l-1 9h-2l-1-7h-5l-1 7h-2z"/></g><path d="M55 18l-2-7M55 18l4-6" '+st('#5b3a1e',1.6)+'/><circle cx="59.500" cy="22" r="1.800" fill="#ff3b3b"/>';
+const CLOCK='<circle cx="30" cy="30" r="25" fill="#e9c35a"/><circle cx="30" cy="30" r="20" fill="#fffdf6"/><path d="M30 13v3M30 44v3M13 30h3M44 30h3" '+st('#20264f',3)+'/><path d="M30 30V17M30 30l-3-9" '+st('#20264f',3)+'/><circle cx="30" cy="30" r="2.500" fill="#d5323c"/>';
+const HAT='<path fill="#ff5d9e" d="M30 6l20 44q-20 8-40 0z"/><path d="M24 20l15 7M18 33l27 8" '+st('#ffe14d',4)+'/><circle cx="30" cy="8" r="6" fill="#7fe0ff"/><path d="M10 50q20 8 40 0" '+st('#fff',4)+'/>';
+const LOON=c=>`<path d="M30 42q-6 8 0 16" ${st('#fff9',2)}/><path fill="${c}" d="M30 4q17 1 17 19q-1 13-15 19h-4Q14 36 13 23Q13 5 30 4zM27 45l3-5l3 5z"/><ellipse cx="22" cy="17" rx="3.500" ry="6" fill="#fff" opacity=".5" transform="rotate(20 22 17)"/>`;
+const LETTER='<rect x="4" y="13" width="52" height="36" rx="4" fill="#fff4ef"/><path d="M5 16l25 19l25-19" '+st('#e7b9bd',3)+'/><g transform="translate(17 19) scale(.43)">'+HEART('#e2323f')+'</g>';
+const ROSE=(c='#e2323f',d='#a81e33')=>`<path d="M30 30V58" ${st('#3f9a55',4)}/><path fill="#3f9a55" d="M30 48q-15 0-16-11q14-1 16 11zM30 53q14-1 15-11q-13 0-15 11z"/><path fill="${c}" d="M12 14q8-1 10-8q8 5 16 0q3 7 10 8q2 22-18 24Q10 36 12 14z"/><path d="M22 13q8-6 15 0q4 9-6 11q-8-1-5-7q4-3 6 1M14 18q2 14 15 16M46 18q-2 12-12 15" ${st(d,2.5)}/>`;
+const CHOC='<path fill="#c9234a" d="M30 56Q3 38 3 20Q5 4 19 6Q28 7 30 15Q32 7 41 6Q55 4 57 20Q57 38 30 56z"/><path fill="#ffd7e2" d="M30 49Q9 34 9 21Q11 11 20 12Q28 14 30 21Q32 14 40 12Q49 11 51 21Q51 34 30 49z"/><g fill="#6b3a1f"><circle cx="19" cy="22" r="5"/><circle cx="41" cy="22" r="5"/><rect x="25" y="25" width="10" height="9" rx="2"/><circle cx="30" cy="41" r="4.500"/></g>';
+const SHAM=(c='#3fc46d',n=3)=>`<path d="M30 30q1 16-6 26" ${st(c,4)}/><g fill="${c}">${(n===3?[0,120,240]:[45,135,225,315]).map(a=>`<path transform="rotate(${a} 30 30)" d="M30 31Q14 20 18 9q6-7 12 1q6-8 12-1q4 11-12 22z"/>`).join('')}</g>`;
+const TOPHAT='<path fill="#127a3c" d="M16 8h28l-3 34H19z"/><rect x="3" y="40" width="54" height="9" rx="4.500" fill="#127a3c"/><path fill="#17301f" d="M18.500 30h23l-.8 10H19.300z"/><rect x="24" y="29" width="12" height="12" rx="2" '+st('#ffd23f',3)+'/>';
+const POT='<ellipse cx="30" cy="22" rx="20" ry="8" fill="#ffd23f"/><g fill="#ffe88a"><circle cx="20" cy="18" r="5"/><circle cx="31" cy="14" r="6"/><circle cx="41" cy="19" r="5"/></g><path fill="#262a33" d="M8 24h44q8 28-14 30H22Q0 52 8 24z"/><rect x="5" y="22" width="50" height="7" rx="3.500" fill="#3b414e"/>';
+const BOW='<g fill="none" stroke-width="5"><path stroke="#ff5d5d" d="M6 44a24 24 0 0 1 48 0"/><path stroke="#ffd23f" d="M11 44a19 19 0 0 1 38 0"/><path stroke="#59d98a" d="M16 44a14 14 0 0 1 28 0"/><path stroke="#6fb8ff" d="M21 44a9 9 0 0 1 18 0"/></g><g fill="#fff"><circle cx="8" cy="46" r="7"/><circle cx="17" cy="47" r="6"/><circle cx="52" cy="46" r="7"/><circle cx="43" cy="47" r="6"/></g>';
+const EGG=(c,d,e)=>`<path fill="${c}" d="M30 4q19 14 19 33T30 56T11 37T30 4z"/><path d="M15 25l7 5l8-5l8 5l7-5" ${st(d,4)}/><path d="M12 42q18 6 36 0" ${st(e,5)}/>`;
+const BUNNY='<g fill="#fffaf5"><path d="M22 26Q12 6 19 3q8 0 8 22zM38 26Q48 6 41 3q-8 0-8 22z"/><ellipse cx="30" cy="38" rx="18" ry="17"/></g><path fill="#ffb9cf" d="M22 22Q17 9 20 7q4 2 4 15zM38 22Q43 9 40 7q-4 2-4 15z"/><circle cx="23" cy="35" r="2.500" fill="#4a3340"/><circle cx="37" cy="35" r="2.500" fill="#4a3340"/><path fill="#ff8fb0" d="M27 40h6l-3 4z"/><path d="M30 44q-3 4-6 1M30 44q3 4 6 1M12 40h7M12 46l7-2M48 40h-7M48 46l-7-2" '+st('#4a3340',1.6)+'/>';
+const HOPPER='<g fill="#fffaf5"><path d="M44 25Q30 6 35 3q8 1 13 20z"/><path d="M50 24Q44 4 49 3q6 3 5 22z" fill="#f0e2dc"/><ellipse cx="24" cy="38" rx="20" ry="14"/><circle cx="47" cy="30" r="10"/><circle cx="5" cy="36" r="6"/></g><path fill="#f0e2dc" d="M10 50h20q2 5-4 5H12zM38 50h10q2 5-3 5h-8z"/><circle cx="50" cy="28" r="2" fill="#4a3340"/><circle cx="57" cy="32" r="2" fill="#ff8fb0"/>';
+const CHICK='<circle cx="30" cy="36" r="18" fill="#ffd84d"/><path fill="#f5b52e" d="M12 38q8-4 12 4q-8 6-12-4zM48 38q-8-4-12 4q8 6 12-4z"/><path d="M30 18q-3-7 2-9M31 18q3-5 6-4" '+st('#f5b52e',2.5)+'/><circle cx="23" cy="31" r="2.500" fill="#4a3340"/><circle cx="37" cy="31" r="2.500" fill="#4a3340"/><path fill="#ff8a3d" d="M26 35h8l-4 5z"/><path d="M24 54v4M36 54v4" '+st('#ff8a3d',3)+'/>';
+const TULIP=c=>`<path d="M30 28V58" ${st('#58b368',4)}/><path fill="#58b368" d="M30 56Q14 50 14 34q14 5 16 22zM30 56q16-4 17-18q-14 3-17 18z"/><path fill="${c}" d="M15 6l8 7l7-11l7 11l8-7q4 26-15 27Q11 32 15 6z"/><path d="M30 6q-6 12 0 24q6-12 0-24" fill="#fff" opacity=".28"/>`;
+const TEACUP='<ellipse cx="28" cy="51" rx="25" ry="5" fill="#fff"/><path d="M46 24q13-2 10 9q-3 9-14 7" '+st('#fff',5)+'/><path fill="#fff" d="M7 20h42q0 28-21 28T7 20z"/><ellipse cx="28" cy="20" rx="21" ry="5" fill="#b8713a"/><g transform="translate(17 25) scale(.36)">'+HEART('#ff7d9c')+'</g><path d="M20 12q-4-5 0-9M31 12q-4-5 0-9" '+st('#fff9',2.5)+'/>';
+const RIBBON='<path fill="#ff7d9c" d="M28 26Q6 6 4 18q-2 20 24 14zM32 26Q54 6 56 18q2 20-24 14zM26 32L14 56l9-3l3 6l6-26zM34 32l12 24l-9-3l-3 6l-6-26z"/><rect x="23" y="20" width="14" height="15" rx="5" fill="#e4557a"/>';
+const ROCKET='<g transform="rotate(35 30 30)"><path d="M30 38v20" '+st('#e6c48a',3)+'/><rect x="22" y="16" width="16" height="26" rx="2" fill="#fffdf6"/><path d="M22 24l16-6M22 33l16-6M22 42l16-6" '+st('#e2323f',4)+'/><path fill="#3f6fe0" d="M18 18L30 1l12 17z"/></g>';
+const MELON='<path fill="#2f9d55" d="M3 18h54Q54 50 30 50T3 18z"/><path fill="#eafbe0" d="M7 18h46Q50 45 30 45T7 18z"/><path fill="#ff5566" d="M10 18h40Q47 41 30 41T10 18z"/><g fill="#33202a"><ellipse cx="21" cy="25" rx="1.600" ry="2.600"/><ellipse cx="30" cy="25" rx="1.600" ry="2.600"/><ellipse cx="39" cy="25" rx="1.600" ry="2.600"/><ellipse cx="25" cy="33" rx="1.600" ry="2.600"/><ellipse cx="35" cy="33" rx="1.600" ry="2.600"/></g>';
+const SPARKLER='<path d="M12 56L32 26" '+st('#c9cfd8',3)+'/><g transform="translate(6 -8)">'+BURST('#ffe14d','#fff')+'</g>';
+const JACK=(on=1)=>`<path d="M30 14q-1-8 6-11" ${st('#5f8a3a',5)}/><g fill="${on?'#f58220':'#8c5a34'}"><ellipse cx="16" cy="34" rx="13" ry="18"/><ellipse cx="44" cy="34" rx="13" ry="18"/><ellipse cx="30" cy="34" rx="14" ry="20"/></g><g fill="${on?'#ffe45c':'#45291a'}"><path d="M15 29l6-8l6 8zM33 29l6-8l6 8zM27 36l3-5l3 5z"/><path d="M12 39l6 3l4-3l4 3l4-3l4 3l4-3l4 3l6-3q-4 12-18 12T12 39z"/></g>`;
+const GHOST='<path fill="#fbfaff" d="M30 3q20 1 20 26v28l-7-6l-6 6l-7-6l-7 6l-6-6l-7 6V29Q10 4 30 3z"/><ellipse cx="23" cy="25" rx="3.500" ry="5" fill="#2a1a38"/><ellipse cx="37" cy="25" rx="3.500" ry="5" fill="#2a1a38"/><ellipse cx="30" cy="37" rx="4" ry="5" fill="#2a1a38"/><circle cx="16" cy="32" r="3" fill="#ffb9d2"/><circle cx="44" cy="32" r="3" fill="#ffb9d2"/>';
+const BAT=(c='#1b1024')=>`<path fill="${c}" d="M30 22l4-7l3 8q10-14 22-12q-6 6-5 15q-7-2-9 5q-5-3-8 1l-7 14l-7-14q-3-4-8-1q-2-7-9-5Q7 17 1 11q12-2 22 12l3-8z"/><circle cx="27" cy="26" r="1.700" fill="#ffe14d"/><circle cx="33" cy="26" r="1.700" fill="#ffe14d"/>`;
+const CORN3='<path fill="#fffdf6" d="M30 3q7 6 10 17H20Q23 9 30 3z"/><path fill="#ff9330" d="M20 20h20l7 18H13z"/><path fill="#ffd84d" d="M13 38h34q6 17-17 18Q7 55 13 38z"/>';
+const TURKEY='<g>'+['#d5323c','#f58220','#ffc94a','#f58220','#d5323c','#a84a1e','#ffc94a'].map((c,i)=>`<ellipse cx="30" cy="13" rx="7" ry="13" fill="${c}" transform="rotate(${-75+i*25} 30 36)"/>`).join('')+'</g><ellipse cx="30" cy="40" rx="15" ry="15" fill="#7a4522"/><circle cx="30" cy="26" r="9" fill="#93572c"/><circle cx="26.500" cy="24" r="2" fill="#24140a"/><circle cx="33.500" cy="24" r="2" fill="#24140a"/><path fill="#ffc94a" d="M26 28h8l-4 6z"/><path d="M33 30q4 5 0 8" '+st('#e2323f',3)+'/><path d="M24 54v5M36 54v5" '+st('#ff9330',3)+'/>';
+const PIE='<ellipse cx="30" cy="44" rx="27" ry="8" fill="#c9cfd8"/><path fill="#c27a35" d="M4 32h52l-7 14H11z"/><path fill="#e8a85c" d="M3 32q0-16 27-16t27 16q-3 5-7 1q-4 5-8 0q-4 5-8 0q-4 5-8 0q-4 5-8 0q-4 5-8 0q-4 4-7-1z"/><path d="M22 24l3 5M30 22v6M38 24l-3 5" '+st('#9a5a22',2.5)+'/><path d="M24 12q-4-4 0-8M34 12q-4-4 0-8" '+st('#fff9',2.5)+'/>';
+const COB='<path fill="#ffd23f" d="M30 3q12 8 11 28q-1 18-11 21q-10-3-11-21Q18 11 30 3z"/><path d="M24 12v32M30 7v40M36 12v32M20 20h20M19 28h22M20 36h20" '+st('#d99a14',1.8)+'/><path fill="#5fa84a" d="M30 57Q8 50 12 24q12 8 18 33zM30 57q22-7 18-33q-12 8-18 33z"/>';
+const ACORN='<path fill="#c98a4f" d="M12 26h36q0 24-18 32Q12 50 12 26z"/><path fill="#8a5a2c" d="M8 26q0-16 22-16t22 16q-22 6-44 0z"/><path d="M30 10V3" '+st('#8a5a2c',4)+'/>';
+const ROAST='<path fill="#a8562a" d="M8 40q0-24 24-24t22 24q0 10-23 10T8 40z"/><path fill="#c87838" d="M14 34q4-14 20-14q12 0 15 11q-16-5-35 3z"/><path fill="#8c4420" d="M36 28q14-4 14 10q-4 9-15 6q-8-8 1-16z"/><path d="M47 41l8 7" '+st('#8c4420',6)+'/><circle cx="55" cy="46" r="4" fill="#fffdf6"/><circle cx="52" cy="51" r="4" fill="#fffdf6"/><path fill="#5fa84a" d="M4 50q8-9 14 0q8-7 14 0q8-7 14 0l-6 5H10z"/>';
+const DISHES=[ROAST,PIE,COB,'<path fill="#fffdf6" d="M6 28h48q-2 26-24 26T6 28z"/><path fill="#ffe9ad" d="M7 28q2-14 13-10q8-12 18-2q14-3 15 12z"/><rect x="25" y="12" width="10" height="8" rx="2" fill="#ffd23f"/>','<path fill="#d9984c" d="M4 40q0-14 14-16q12-12 24 0q14 2 14 16q0 8-26 8T4 40z"/><path d="M18 26q4 5 2 12M30 22q3 7 0 15M42 26q-4 5-2 12" '+st('#a86a2a',2.5)+'/>','<path fill="#fffdf6" d="M6 30h48q-3 24-24 24T6 30z"/><g fill="#c9234a"><circle cx="16" cy="26" r="7"/><circle cx="29" cy="22" r="8"/><circle cx="43" cy="26" r="7"/><circle cx="36" cy="28" r="6"/><circle cx="22" cy="29" r="6"/></g>'];
+
+const day=(m,d)=>y=>new Date(y,m,d),nth=(m,wd,n)=>y=>{const f=new Date(y,m,1).getDay();return new Date(y,m,1+(wd-f+7)%7+7*(n-1))};
+const easter=y=>{const a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,m=(a+11*h+22*l)/451|0,q=h+l-7*m+114;return new Date(y,(q/31|0)-1,q%31+1)};
+const ring2=[E,T].map((f,i)=>`<g ${f} transform="translate(0 ${i?0:4})">`),both=d=>ring2.map(g=>g+d+'</g>').join('');
+const EVENTS=[
+ {id:'ny',name:'New Year',on:day(0,1),title:'Midnight countdown',how:'Make ten words from these letters to bring the ball down. The last three need four letters or more.',kind:'make',
+  bg:{name:'Midnight party',c:['#262d5c','#181d40','#0f1229','#6771b3','#e6e9ff'],m:[CLOCK,HAT,LOON('#ff5d9e'),BURST('#ffe14d','#7fe0ff')]},
+  skin:{name:'Clocks',b:disc+`<circle cx="30" cy="32" r="25.500" ${ln(1.5,.6,'--e')}/><path d="M30 5v5M30 54v5M3 32h5M52 32h5M11 13l3 3M49 13l-3 3M11 51l3-3M49 51l-3-3" ${ln(2.5,.7)}/>`},
+  snd:{name:'Party horns',down(a,t,r,s){a.voice(t,[note(330,s)*r,note(392,s)*r],.2,.13,'square',[900,1500])},big(a,t,r){a.voice(t,[300*r,460*r,480*r,300*r],.3,.6,'square',[600,1700,1700,700]);for(let i=0;i<5;i++)a.burst(t+.1+i*.09,3800,2,.12,.03)}},
+  pal:{name:'Midnight',c:'ffffff fff1b8 ffd95c f2b01e ff9bc9 f0509c a53fc4 6350d8 2f3fa6 11142e'},
+  cel:{name:'Ball drop',m:[BURST('#ffe14d','#7fe0ff'),LOON('#ff5d9e')],show(k){const x=k.W/2,z=Math.min(k.W,k.H)*.34,y=k.H*.52;
+    k.put('<circle cx="30" cy="30" r="27" fill="#dfe6ff"/><path d="M4 30h52M9 17h42M9 43h42M30 3q-22 27 0 54q22-27 0-54M30 3v54" '+st('#7d8ee6',1.6)+'/><path d="M30 3l5 11l-5 6l-5-6zM12 25l8 5l-8 5l-6-5zM48 25l6 5l-6 5l-8-5z" fill="#ffe14d"/>',z,2.1,0,u=>({x,y:-z+(y+z)*Math.min(1,u*1.15),r:Math.sin(u*30)*2,o:u>.97?0:1}),40);
+    for(let i=0;i<46;i++){const a=k.R(0,TAU),d=k.R(.25,.75)*Math.max(k.W,k.H)*.7;k.put(i%5?slip(['#ffe14d','#ff5d9e','#7fe0ff','#fff','#b48cff'][i%5]):BURST('#ffe14d','#fff'),i%5?k.R(14,22):k.R(60,110),k.R(1.6,2.3),2,u=>({x:x+Math.cos(a)*d*ease(u),y:y+Math.sin(a)*d*ease(u)+u*u*140,r:u*500,o:gone(u,.7)}),24)}}}},
+ {id:'val',name:"Valentine's Day",on:day(1,14),title:'Candy hearts',how:'Unscramble the word that fits the clue. Six words fill the box of hearts.',kind:'mix',
+  bg:{name:'Love letters',c:['#a32a4d','#7c1c39','#5a1227','#da7391','#ffe1ea'],m:[HEART('#ff8fae'),LETTER,ROSE('#ff5d73','#b3213f'),CHOC]},
+  skin:{name:'Hearts',b:two('M30 62Q2 44 1 22Q2 2 18 2Q28 3 30 12Q32 3 42 2Q58 2 59 22Q58 44 30 62z')+`<path d="M8 20q0-10 9-11" ${ln(3,.35)}/>`},
+  snd:{name:'Harp',down(a,t,r,s){const f=note(392,s);a.tone(t,f,f,.3,.5,'triangle');a.tone(t,f*2,f*2,.1,.3)},big(a,t,r){[1,3,5,6,8,10].forEach((k,i)=>this.down(a,t+i*.06,r,k))}},
+  pal:{name:'Candy hearts',c:'fff7fa ffe3b8 fff0a0 c9f2c0 bfe6ff ffc2dc ff94b4 f2587f b82450 4a1024'},
+  cel:{name:'Heartbeat',m:[HEART('#ff5d7f'),HEART('#ffc2dc')],show(k){for(let i=0;i<34;i++){const x=k.R(0,1)*k.W,z=k.R(24,64),a=k.R(0,6);k.put(HEART(['#ff5d7f','#ffc2dc','#fff','#ff94b4'][i%4]),z,k.R(2.4,3.4),k.R(0,.9),u=>({x:x+Math.sin(u*8+a)*24,y:k.H+z-(k.H+2*z)*u,r:Math.sin(u*8+a)*14,o:Math.min(1,u*8,(1-u)*5)}),30)}
+    k.put(HEART('#ff3f68'),Math.min(k.W,k.H)*.6,3.4,.3,u=>({x:k.W/2,y:k.H*.45,s:Math.max(.01,Math.min(1,u*7)*(.85+.17*Math.max(0,Math.sin(u*34))**3)),o:gone(u,.86)}),70)}}},
+ {id:'pat',name:"St. Patrick's Day",on:day(2,17),title:'Pot of gold',how:'The glowing letter is lucky. Words that use it drop three gold coins in the pot, and other words drop one. Fill it with 24.',kind:'make',
+  bg:{name:'Lucky green',c:['#0f7a5a','#0a573f','#063d2c','#4fb291','#d8f8ec'],m:[SHAM('#5fe08c'),TOPHAT,POT,BOW]},
+  skin:{name:'Four leaf clovers',b:both('<circle cx="16" cy="17" r="15.500"/><circle cx="44" cy="17" r="15.500"/><circle cx="16" cy="46" r="15.500"/><circle cx="44" cy="46" r="15.500"/><rect x="12" y="13" width="36" height="37"/>')},
+  snd:{name:'Tin whistle',down(a,t,r,s){const f=note(784,s);a.tone(t,f*1.12,f,.2,.05);a.tone(t+.04,f,f,.2,.14);a.burst(t,5200,2,.04,.05)},big(a,t){[1,3,4,6,5,6].forEach((k,i)=>{const f=note(784,k);a.tone(t+i*.075,f,f,.2,.11)})}},
+  pal:{name:'Pot of gold',c:'fffdf0 fff0a3 ffd84a f0b01c cbe86a 8fd45a 4bb85f 1f8f57 0f6148 0a2f26'},
+  cel:{name:'Rainbow',m:[BOW,'<circle cx="30" cy="30" r="22" fill="#ffd23f"/><circle cx="30" cy="30" r="16" '+st('#d99a14',3)+'/>'],show(k){const w=Math.min(k.W*.034,24),R0=Math.min(k.W*.46,k.H*.6),cy=k.H*.78;
+    k.wide(`<g fill="none" stroke-width="${w}">${['#ff5d5d','#ff9a3d','#ffd23f','#59d98a','#6fb8ff','#a98bff'].map((c,i)=>{const r=R0-i*w;return`<path stroke="${c}" d="M${k.W/2-r} ${cy}A${r} ${r} 0 0 1 ${k.W/2+r} ${cy}"/>`}).join('')}</g>`,3.8,[{clipPath:'inset(0 100% 0 0)',opacity:.95},{clipPath:'inset(0 0% 0 0)',offset:.3},{clipPath:'inset(0 0 0 0)',opacity:.95,offset:.85},{clipPath:'inset(0 0 0 0)',opacity:0}]);
+    k.put(POT,130,2.7,1,u=>({x:k.W/2+R0-w*2.5,y:cy+20,s:Math.max(.01,pop(Math.min(1,u*5))),o:gone(u,.88)}),30);
+    for(let i=0;i<26;i++){const v=k.R(-.75,.2)*k.W,h=k.R(.3,.7)*k.H;k.put(i%4?this.m[1]:SHAM('#5fe08c'),k.R(26,42),k.R(1.4,2),1.25+i*.05,u=>({x:k.W/2+R0-w*2.5+v*u,y:cy-4*h*u*(1-u)+u*u*k.H*.4,r:u*600,sx:Math.cos(u*16),o:gone(u,.85)}),26)}}}},
+ {id:'egg',name:'Easter',on:easter,title:'Egg hunt',how:'Find the six hidden words. They run across or down. Tap the first letter, then the last one.',kind:'seek',
+  bg:{name:'Egg hunt',c:['#7a5fb0','#59438a','#412f68','#ab95d8','#f0e8ff'],m:[EGG('#ffc2dc','#fff','#8fd8ff'),BUNNY,CHICK,TULIP('#ffd84d')]},
+  skin:{name:'Easter eggs',b:two('M30 1Q56 18 57 39Q56 61 30 62Q4 61 3 39Q4 18 30 1z')+`<path d="M12 17l6 4l6-4l6 4l6-4l6 4l6-4" ${ln(2.5,.4)}/><path d="M8 54q22 6 44 0" ${ln(2.5,.4)}/>`},
+  snd:{name:'Chicks',down(a,t,r,s){const f=note(1700,s%4)*r;a.tone(t,f,f*1.7,.18,.045);a.tone(t+.05,f*1.6,f*1.1,.14,.04)},big(a,t,r){for(let i=0;i<4;i++)this.down(a,t+i*.12,r,i+1)}},
+  pal:{name:'Easter basket',c:'fffef8 fff2a8 ffd9a0 ffc2cc fbb4e0 d8c0ff b4d0ff a6ecec b2ecb0 7a5a9a'},
+  cel:{name:'Egg roll',m:[EGG('#8fd8ff','#fff','#ffd84d'),CHICK],show(k){const C=[['#ffc2dc','#fff','#8fd8ff'],['#ffd84d','#ff8fb0','#fff'],['#8fd8ff','#fff','#ffd84d'],['#b2ecb0','#a98bff','#fff']];
+    for(let i=0;i<10;i++){const z=k.R(56,96),dir=i%2?-1:1,x1=(.08+.094*i)*k.W,y=k.H*(.35+.16*(i%4)),D=k.R(1.2,1.6),d=i*.12;
+      k.put(EGG(...C[i%4]),z,D,d,u=>({x:x1-dir*(1-ease(u))*k.W*1.1,y:y-Math.abs(Math.sin(u*9))*24*(1-u),r:-dir*(1-ease(u))*900+(u>.8?Math.sin(u*70)*9:0),o:u>.985?0:1}),40);
+      k.put(CHICK,z*.95,1.5,d+D*.98,u=>({x:x1,y:y-Math.abs(Math.sin(u*Math.PI*3))*46,s:.5+.5*pop(Math.min(1,u*4)),o:gone(u,.85)}),36);
+      for(const q of [-1,1])k.put(`<path fill="${C[i%4][0]}" d="M10 20l8 8l8-8l8 8l8-8l8 8q0 24-22 26T10 20z"/>`,z*.6,.8,d+D*.98,u=>({x:x1+q*u*70,y:y+u*u*90,r:q*u*200,o:1-u}),10)}
+    k.put(HOPPER,150,2.6,1.4,u=>({x:-90+(k.W+180)*u,y:k.H-60-Math.abs(Math.sin(u*Math.PI*6))*k.H*.13,r:Math.cos(u*Math.PI*12)*8}),70)}}},
+ {id:'mom',name:"Mother's Day",on:nth(4,0,2),title:'Pick a bouquet',how:'Six flowers are hidden in the garden. They run across, down or on a slant. Tap the first letter, then the last one.',kind:'seek',
+  bg:{name:'Tea and flowers',c:['#2f7d86','#205b62','#154248','#73b4bb','#dff6f7'],m:[TULIP('#ff94b4'),TEACUP,RIBBON,ROSE('#ffd1e0','#e58aa8')]},
+  skin:{name:'Teacups',b:`<ellipse cx="28" cy="63" rx="27" ry="4" ${E}/><path d="M47 18q14-3 12 11q-3 12-15 12" ${ln(5,1,'--e')}/><path ${E} d="M1 9h50v20q0 34-25 34T1 29z"/><path ${T} d="M1 5h50v22q0 33-25 33T1 27z"/><path d="M5 11h42" ${ln(2.5,.5,'--e')}/>`},
+  snd:{name:'Tea service',down(a,t,r,s){const f=note(1320,s);a.tone(t,f,f,.18,.3);a.tone(t,f*2.41,f*2.4,.08,.14);a.burst(t,5200,3,.08,.012)},big(a,t,r){[1,4,6].forEach((k,i)=>this.down(a,t+i*.1,r,k));a.swell(t+.2,1800,.8,.06,.7)}},
+  pal:{name:'Spring bouquet',c:'fffdf8 ffeaa8 ffd0b0 ffb0b8 ff8cb0 d989d6 a78be0 7ca6e8 62bfa4 2f6e5c'},
+  cel:{name:'Bouquet',m:[TULIP('#ff94b4'),RIBBON],show(k){const x=k.W/2,y=k.H*.4,z=Math.min(k.W,k.H)*.24,F=[TULIP('#ff94b4'),ROSE('#ff5d73','#b3213f'),TULIP('#ffd84d'),BLOOM('#fff','#ffc94a'),ROSE('#ffd1e0','#e58aa8'),BLOOM('#cdabff','#ffe14d'),TULIP('#ff9f5a')];
+    F.forEach((f,i)=>{const a=(i-3)*20,q=a/57.3,sx=i%2?-.2*k.W:1.2*k.W,sy=k.R(0,1)*k.H;k.put(f,z*1.25,3.5-i*.22,i*.22,u=>{const s=smooth(u*3.2);return{x:sx+(x+Math.sin(q)*z*.95-sx)*s,y:sy+(y-Math.cos(q)*z*.5+z*.2-sy)*s,r:a+360*(1-s)+(s>=1?Math.sin(u*14)*3:0),o:gone(u,.9)}},40)});
+    k.put('<path fill="#fff4e0" d="M10 6h40L36 58H24z"/><path d="M20 8l8 48M40 8l-8 48" '+st('#ecd9b8',2)+'/>',z*1.25,2.1,1.5,u=>({x,y:y+z*.75,s:Math.max(.01,pop(Math.min(1,u*5))),o:gone(u,.88)}),24);
+    k.put(RIBBON,z*.75,1.7,1.9,u=>({x,y:y+z*.8,s:Math.max(.01,pop(Math.min(1,u*5))),o:gone(u,.86)}),24);
+    for(let i=0;i<20;i++){const px=k.R(0,1)*k.W,c=['#ffd1e0','#ff94b4','#fff'][i%3];k.put(`<ellipse cx="30" cy="30" rx="11" ry="18" fill="${c}"/>`,k.R(18,30),k.R(2.2,3.2),k.R(0,1),u=>({x:px+Math.sin(u*9+i)*36,y:-20+(k.H+40)*u,r:u*400,sx:Math.cos(u*9+i)}),24)}}}},
+ {id:'jul',name:'Fourth of July',on:day(6,4),title:'Fireworks show',how:'Every word launches a rocket, and longer words burst bigger. Send up 45 letters in all. Words of six letters or more count double.',kind:'make',
+  bg:{name:'Backyard party',c:['#23408e','#182d68','#101f4a','#6c86cc','#e1e9ff'],m:[ROCKET,STAR('#fffdf6',.85),MELON,SPARKLER]},
+  skin:{name:'Big stars',b:two('M30 0L39 14Q42 17 46 17L60 20L52 34Q50 37 51 41L53 58L36 53Q30 51 24 53L7 58L9 41Q10 37 8 34L0 20L14 17Q18 17 21 14z')},
+  snd:{name:'Firecrackers',down(a,t,r){a.burst(t,1900*r,.7,.6,.03);a.burst(t+.012,520*r,.9,.4,.07)},big(a,t,r){a.tone(t,500*r,1900*r,.1,.28);a.burst(t+.3,300,.6,.8,.2);for(let i=0;i<9;i++)a.burst(t+.38+i*.045+Math.random()*.03,2600+Math.random()*2000,1.4,.2,.025)}},
+  pal:{name:'Red, white and blue',c:'ffffff ffd9dc ff9aa2 f0505c c4202f d8e4ff 9dbaf7 5f86e6 2c50b8 12204f'},
+  cel:{name:'Grand finale',m:[BURST('#ff5d6c','#fff'),BURST('#7fb0ff','#fff')],show(k){const C=['#ff4d5e','#fff','#5f95ff','#ffe14d'];
+    for(const q of [.14,.38,.62,.86])for(let i=0;i<14;i++){const v=k.R(-.1,.1)*k.W,h=k.R(.25,.5)*k.H;k.put(dot(C[i%4]),k.R(12,20),k.R(.9,1.3),i*.16,u=>({x:q*k.W+v*u,y:k.H-4*h*u*(1-u),s:1-u*.5,o:gone(u,.7)}),16)}
+    for(let i=0;i<9;i++){const x=k.R(.14,.86)*k.W,y=k.R(.1,.5)*k.H,z=k.R(.3,.55)*Math.min(k.W,k.H);k.put(BURST(C[i%4],C[(i+1)%4]),z,1.2,.5+i*.3,u=>({x,y:y+u*u*30,s:.1+.95*ease(u),r:u*20,o:gone(u,.45)}),18);k.put(STAR(C[i%4],.5),z*.6,1.2,.5+i*.3,u=>({x,y,s:Math.max(.01,ease(u)*1.1),r:u*90,o:1-u}),14)}}}},
+ {id:'hal',name:'Halloween',on:day(9,31),title:'Pumpkin lights',how:'Guess the spooky word one letter at a time. A wrong guess puts out a pumpkin. Three words light up the whole house.',kind:'guess',
+  bg:{name:'Trick or treat',c:['#4a2a63','#341c47','#221131','#8562a3','#f1e3fb'],m:[JACK(),GHOST,BAT('#c39be0'),CORN3]},
+  skin:{name:'Pumpkins',b:`<path d="M30 9Q28 1 36 0" ${ln(5,1,'--e')}/>`+both('<ellipse cx="14" cy="35" rx="13.500" ry="22"/><ellipse cx="46" cy="35" rx="13.500" ry="22"/><ellipse cx="30" cy="35" rx="16" ry="25"/>')+`<path d="M19 13q-7 22 0 44M41 13q7 22 0 44" ${ln(2,.7,'--e')}/>`},
+  snd:{name:'Haunted house',down(a,t,r,s){a.voice(t,[240*r,320*r+s*12,230*r],.26,.17,'sine',[300,500,300]);a.burst(t,420,1.2,.25,.05)},big(a,t,r){a.voice(t,[210*r,390*r,420*r,250*r,200*r],.5,.85,'triangle',[350,700,750,450,300]);a.swell(t,700,1.2,.1,.9)}},
+  pal:{name:'Candy bowl',c:'fffdf6 fff08a ffd23f ffa02e f5701e b6e04a 5fb84a b07ae0 6a3a9e 1c1026'},
+  cel:{name:'Boo',m:[GHOST,BAT('#c39be0')],show(k){for(let i=0;i<26;i++){const a=k.R(0,TAU),y0=k.R(.1,.9),d=i%2?1:-1,z=k.R(36,90);k.put(BAT(i%3?'#1b1024':'#c39be0'),z,k.R(1.5,2.3),k.R(0,1.6),u=>({x:k.W/2-d*k.W*.62+d*k.W*1.24*u,y:k.H*(y0+.12*Math.sin(u*7+a)),sx:.45+.55*Math.abs(Math.sin(u*34+a)),r:Math.sin(u*7+a)*14}),60)}
+    k.put(GHOST,Math.min(k.W,k.H)*.72,2.2,1.5,u=>({x:k.W/2+Math.sin(u*9)*14,y:k.H*.48-u*20,s:u<.16?.2+5.3*u:1.05+.03*Math.sin(u*20),o:Math.min(1,u*8)*gone(u,.75)*.96}),40);
+    for(let i=0;i<7;i++)k.put(JACK(),84,3.6,i*.07,u=>({x:(i+.5)*k.W/7,y:k.H-34-Math.abs(Math.sin(u*Math.PI*4+i*.7))*46,r:Math.sin(u*20+i)*6,s:Math.min(1,u*8,(1-u)*8)}),50)}}},
+ {id:'thx',name:'Thanksgiving',on:nth(10,4,4),title:'Set the table',how:'Unscramble the word that fits the clue. Each one puts a dish on the table. Fill all six places.',kind:'mix',
+  bg:{name:'Harvest table',c:['#7a4a1c','#5a3512','#3f240b','#b98549','#ffedd3'],m:[TURKEY,PIE,COB,ACORN]},
+  skin:{name:'Pies',b:both([...Array(14)].map((_,i)=>`<circle cx="${(30+24.5*Math.cos(i/14*6.2832)).toFixed(1)}" cy="${(32+24.5*Math.sin(i/14*6.2832)).toFixed(1)}" r="6"/>`).join('')+'<circle cx="30" cy="32" r="25"/>')+`<circle cx="30" cy="32" r="22" ${ln(2,.6,'--e')}/>`},
+  snd:{name:'Silver and china',down(a,t,r,s){const f=note(1560,s)*r;a.tone(t,f,f*.999,.14,.24);a.tone(t,f*1.52,f*1.51,.08,.16);a.burst(t,3600,2.5,.14,.014)},big(a,t,r){this.down(a,t,r,1);this.down(a,t+.09,r,3);a.voice(t+.24,[420,640,400,620,390,560,360],.3,.5,'sawtooth',[900,1600,900,1500,800])}},
+  pal:{name:'Harvest',c:'fffaf0 ffe9b0 ffcf6a f5a637 e07a2a c2502a 963226 8a8a3a 55602c 2c1a10'},
+  cel:{name:'Turkey trot',m:[TURKEY,PIE],show(k){for(let i=0;i<8;i++){const z=k.R(80,140),lane=.42+i%3*.2;k.put(TURKEY,z,2.6,i*.2,u=>({x:-z+(k.W+2*z)*u,y:k.H*lane-Math.abs(Math.sin(u*Math.PI*9))*z*.2,r:Math.sin(u*Math.PI*18)*8}),70)}
+    for(let i=0;i<22;i++){const x=k.R(0,1)*k.W,a=k.R(0,6);k.put(i%3?`<g transform="translate(6 4) scale(.8)"><path fill="${['#f58220','#d5323c','#ffc94a'][i%3]}" d="M30 2l6 12l10-5l-2 13l13 1l-9 10l8 9l-13 1l-2 12l-11-8l-11 8l-2-12l-13-1l8-9l-9-10l13-1l-2-13l10 5z"/></g>`:ACORN,k.R(24,44),k.R(2,3.2),k.R(0,1),u=>({x:x+Math.sin(u*8+a)*40,y:-30+(k.H+60)*u,r:u*300,sx:Math.cos(u*6+a)}),26)}
+    k.put(PIE,150,1.8,2.1,u=>({x:k.W/2,y:k.H*.3,s:Math.max(.01,pop(Math.min(1,u*4))),r:Math.sin(u*14)*5,o:gone(u,.8)}),30)}}},
+ {id:'xmas',name:'Christmas',on:day(11,25),title:'Trim the tree',how:'Every word you make hangs an ornament. Hang eleven, then find a word of five letters or more to put the star on top.',kind:'make',
+  bg:{name:'Christmas wrap',c:['#1f6a43','#154a2e','#0d3520','#58a37c','#e0f7ea'],m:[CANE,BAUBLE('#e2323f'),GIFT('#fffdf6','#e2323f'),HOLLY]},
+  skin:{name:'Ornaments',b:`<rect x="23" y="0" width="14" height="10" rx="3" fill="#e9c35a"/><path d="M26 0v9M30 0v9M34 0v9" stroke="#b98f2a" stroke-width="1.200"/><circle cx="30" cy="38" r="28" ${E}/><circle cx="30" cy="35" r="28" ${T}/><path d="M8 26q-3 8 0 17" ${ln(3,.35)}/>`},
+  snd:{name:'Sleigh bells',down(a,t,r,s){const f=note(1180,s);a.tone(t,f,f,.14,.35);for(let i=0;i<3;i++)a.burst(t+i*.03,7200+i*500,5,.2,.05)},big(a,t){for(let i=0;i<6;i++){a.burst(t+i*.12,7600,4,.3,.08);a.burst(t+i*.12+.03,6200,5,.18,.06)}[784,988,1175,1568].forEach((f,i)=>a.tone(t+i*.12,f,f,.14,.7))}},
+  pal:{name:'Tinsel',c:'ffffff ffeab0 f7c948 ff8f8f e2323f a8152c b9ecc8 5cc07f 1f8a50 0c3b26'},
+  cel:{name:'Sleigh ride',m:[SLEIGH,GIFT('#e2323f','#ffe14d')],show(k){for(let i=0;i<40;i++){const x=k.R(0,1)*k.W,a=k.R(0,6);k.put(i%4?dot('#fff'):FLAKE,i%4?k.R(10,20):k.R(24,40),k.R(2.6,4),k.R(0,.8),u=>({x:x+Math.sin(u*6+a)*30,y:-20+(k.H+40)*u,r:u*200}),20)}
+    k.put('<path fill="#fff6cf" d="M38 6a25 25 0 1 0 14 36A22 22 0 0 1 38 6z"/>',110,3.8,0,u=>({x:k.W*.8,y:k.H*.14,o:Math.min(1,u*8,(1-u)*8)}),16);
+    const z=Math.min(k.W*.42,240),Y=u=>k.H*(.36-.2*Math.sin(u*Math.PI));k.put(SLEIGH,z,3.1,.3,u=>({x:-z+(k.W+2*z)*u,y:Y(u),r:-22*Math.cos(u*Math.PI)}),50);
+    for(let i=0;i<9;i++){const p=.16+i*.08,c=[['#e2323f','#ffe14d'],['#3f7fe0','#fff'],['#fffdf6','#e2323f']][i%3];k.put(GIFT(...c),54,1.7,.3+3.1*p,u=>({x:-z+(k.W+2*z)*p-z*.2-u*20,y:Y(p)+30+(k.H-50-Y(p)-30)*Math.min(1,u*1.7)**2-(u>.59?Math.sin((u-.59)*7.6)*22:0),r:Math.sin(u*9+i)*18,o:gone(u,.85)}),30)}}}}
+];
+{const cost={bg:120,skin:100,snd:80,pal:60,cel:120},to={bg:THEMES,skin:SKINS,snd:SOUNDS,pal:PALS,cel:CELS},letter={bg:'',skin:'-t',snd:'-s',pal:'-c',cel:'-w'};
+ for(const e of EVENTS){const of={};for(const c in to){const x=Object.assign(e[c],{id:'h-'+e.id+letter[c],price:cost[c],ev:e.id});if(c==='snd')x.i=e.bg.m[0];to[c].push(x);of[c]=x.id}SETS.push(e.set={id:'h-set-'+e.id,name:e.name+' set',of,ev:e.id})}}
+const RACKS={ny:'celebrate countdown resolution fireworks streamers champagne'.split(' '),pat:'shamrocks rainbows leprechaun emeralds treasure fortunate dancers'.split(' '),jul:'fireworks sparklers celebration independent parades fountains'.split(' '),xmas:'ornaments presents stockings mistletoe chestnuts snowflakes decorations gingerbread candlelight'.split(' ')};
+const CLUES={val:{sweetheart:'Someone you adore',romance:'Candlelight and love songs',flowers:'They come in a vase',chocolate:'It melts in your mouth',cupid:'He carries a bow and arrow',darling:'A tender name for someone',kisses:'An X on a letter',letter:'It comes in an envelope',dinner:'A table for two',violets:'They are blue in the rhyme',ribbon:'It ties up a box',hugs:'An O on a letter',roses:'A dozen of these say it all',dance:'Slow, close and to music',couple:'Two people together',promise:'You give your word',candle:'It flickers on the table',heart:'It skips a beat'},
+ thx:{turkey:'The star of the table',stuffing:'It is baked inside the bird',gravy:'Pour it over the potatoes',pumpkin:'An orange pie filling',potatoes:'Often served mashed',cranberry:'A tart red sauce',harvest:'Gathering in the crops',family:'They come from near and far',thankful:'Glad for what you have',leftovers:'Tomorrow\'s sandwiches',parade:'Floats and marching bands',feast:'A very big meal',pecans:'Nuts baked in a sweet pie',squash:'Butternut is one kind',autumn:'The season of falling leaves',rolls:'Warm bread with butter',apples:'Pick them for pie',napkin:'It goes on your lap'}};
+const SPOOKY={creature:['werewolf','vampire','skeleton','mummy','zombie','spider','goblin','raven'],'thing to wear or carry':['costume','broomstick','lantern','cauldron','mask','candle'],treat:['chocolate','caramel','cookies','popcorn','lollipop','cider'],'place or time':['midnight','graveyard','castle','october','cobweb','moonlight']};
+const HIDDEN={egg:['basket','bunny','chick','tulip','lamb','bonnet','candy','spring','daffodil','grass','ribbon','parade','sunday','garden','nest','carrot','jelly','meadow','lilies','robin','flower','april','hatch','duckling'],mom:['rose','tulip','daisy','lily','orchid','violet','pansy','iris','peony','poppy','lilac','jasmine','zinnia','aster','marigold','lavender','carnation','sunflower','hyacinth','petunia','dahlia','begonia','bluebell','gardenia']};
 const CATS={bg:THEMES,skin:SKINS,snd:SOUNDS,pal:PALS,cel:CELS};
 </script>
 <script>{
-const VERSION='1.9.1'; // release.py checks that this matches the release
+const VERSION='2.0.0'; // release.py checks that this matches the release
 const COIN=2; // points per coin
 const $=i=>document.getElementById(i),KEY='tilework2',PAGE=30;
 const VAL={};'aeioulnstr:1 dg:2 bcmp:3 fhvwy:4 k:5 jx:8 qz:10'.split(' ').forEach(p=>{const[a,n]=p.split(':');for(const c of a)VAL[c]=+n});
 let LV=[],step=0,common=[],all=new Set(),S=null,sel=[],order=[],busy=true,msgT,page=0;
-let G={best:{},runs:{},cur:1,sound:true,coins:0,got:{},spent:{},setAt:0,curAt:0,far:1,bonus:{},paid:{},seen:{},open:{},uw:'',own:['azulejo','glaze'],bg:'azulejo',skin:'glaze',snd:'s-keys',pal:'p-rainbow',cel:'w-confetti'}; // open: unlimited rounds by word, uw: the one last played. paid: words from completed attempts, per level: they have earned coins and are locked. seen: every word ever found there. got and spent: coins in and out, per device. far: the furthest level opened with none skipped. best score per beaten level, unfinished rounds, level on screen
+const bag=o=>Object.assign(Object.create(null),o); // a lookup without built-in names, for tables keyed by words
+const blank=()=>({best:{},runs:{},cur:1,sound:true,coins:0,got:{},spent:{},setAt:0,curAt:0,far:1,bonus:{},paid:{},seen:{},uw:'',own:['azulejo','glaze'],bg:'azulejo',skin:'glaze',snd:'s-keys',pal:'p-rainbow',cel:'w-confetti',open:bag()});
+let G=blank(); // open: unlimited rounds by word, uw: the one last played. paid: words from completed attempts, per level: they have earned coins and are locked. seen: every word ever found there. got and spent: coins in and out, per device. far: the furthest level opened with none skipped. best score per beaten level, unfinished rounds, level on screen
 const lv=i=>S.open?Math.min(10,S.uses[i]+1):S.uses[i]+1,cls=n=>'g'+Math.min(n,10);
 
 /* ---- levels: a written list, then the same words again with more rows, forever ---- */
@@ -536,12 +711,36 @@ const packCore=()=>({far:G.far,got:G.got,spent:G.spent,own:join(G.own),set:{at:G
 const tidy=x=>({open:1,n:0,word:x.word,at:x.at||0,uses:x.uses,found:x.found.map(({w,lv,pts})=>({w,lv,pts})).sort((a,b)=>a.w<b.w?-1:1),score:x.found.reduce((a,f)=>a+f.pts,0),st:x.st||0});
 function takeOpen(x){ // joins two copies of an unlimited round: every word found on either is kept
   const m=G.open[x.word];if(!m){G.open[x.word]=tidy(x);return}
-  const by={};for(const f of [...tidy(m).found,...tidy(x).found])if(!by[f.w]||canon(f)>canon(by[f.w]))by[f.w]=f;
+  const by=bag();for(const f of [...tidy(m).found,...tidy(x).found])if(!by[f.w]||canon(f)>canon(by[f.w]))by[f.w]=f;
   const j=tidy({word:x.word,at:Math.max(m.at||0,x.at||0),st:Math.max(m.st||0,x.st||0),uses:m.uses.map((u,i)=>Math.max(u,x.uses[i]||0)),found:Object.values(by)});if(canon(j)!==canon(tidy(m)))G.open[x.word]=j}
 const oldFree=()=>{const o=G.runs[0];if(o?.word&&o.found.length)takeOpen(o);for(const k of ['runs','paid','seen'])delete G[k][0];if(!G.cur&&!G.open[G.uw]){G.uw=o?.word&&G.open[o.word]?o.word:'';if(!G.uw)G.cur=1}tally()}; // free play rounds became unlimited ones
 function packLevels(c){const o={};for(const k of ['best','bonus','paid','seen','runs'])for(const n in G[k])if(Math.floor(n/PER)===c)(o[n]??={})[k]=k==='paid'||k==='seen'?join(G[k][n]):G[k][n];return{levels:o}}
 const packs=()=>{const o={core:packCore()};for(const n of new Set(['best','runs','paid','seen'].flatMap(k=>Object.keys(G[k])).map(n=>Math.floor(n/PER))))o['lv'+n]=packLevels(n);for(const w in G.open)if(G.open[w].found.length)o['en_'+w]=tidy(G.open[w]);return o};
-function take(id,d){ // merge one stored document into G
+/* ---- every saved document is checked field by field before use, wherever it comes from: a code, the account, the app's backup or this device.
+   Anything out of range is trimmed or left out, so a damaged or tampered save can cost at most itself ---- */
+const num=(v,max,d=0)=>typeof v==='number'&&v>=0&&v<=max?v:d,int=(v,max,d)=>Math.floor(num(v,max,d)),when=v=>{const n=num(v,Date.now()+6048e5);return n},bit=v=>v===true;
+const isWord=w=>typeof w==='string'&&/^[a-z]{3,20}$/.test(w),wordList=a=>Array.isArray(a)?a.filter(isWord).slice(0,4000):[];
+const keysOf=(o,re)=>o&&typeof o==='object'&&!Array.isArray(o)?Object.keys(o).filter(k=>re.test(k)):[];
+function foundIn(x,top){const h=bag(),seen=new Set();for(const c of x.word)h[c]=(h[c]||0)+1;
+  return(Array.isArray(x.found)?x.found:[]).filter(f=>f&&isWord(f.w)&&!seen.has(f.w)&&fits(f.w,h)&&Array.isArray(f.lv)&&f.lv.length===f.w.length&&seen.add(f.w))
+    .map(f=>({w:f.w,lv:f.lv.map(v=>Math.max(1,int(v,top,1))),pts:int(f.pts,99999),...(Number.isInteger(f.r)?{r:f.r}:{})}))}
+const usesOf=x=>[...x.word].map((_,i)=>int(x.uses?.[i],9999));
+function cleanOpen(x){return isWord(x?.word)?tidy({word:x.word,at:when(x.at),uses:usesOf(x),found:foundIn(x,10),st:int(x.st,4)}):null}
+function cleanRun(x,n){if(!isWord(x?.word))return null;const mins=Array.isArray(x.mins)&&x.mins.length<=30?x.mins.map(v=>Math.max(3,int(v,13,3))):undefined,slots=mins?mins.length:int(x.slots,30);if(!slots)return null;
+  const y={n,word:x.word,...(mins?{mins}:{}),slots,uses:usesOf(x),found:foundIn(x,9999).filter(f=>f.r===undefined||f.r<slots&&f.r>=0).slice(0,slots),done:bit(x.done)};y.score=y.found.reduce((a,f)=>a+f.pts,0);
+  if(x.at!=null)y.at=when(x.at);for(const k of ['free','rec','over'])if(k in x)y[k]=x[k]===null?null:bit(x[k]);
+  for(const[k,m]of [['timed',9999],['end',1e14],['rem',1e7],['left',9999],['bonus',1e6],['pay',1e6],['rep',30]])if(k in x)y[k]=x[k]===null?null:num(x[k],m);return y}
+function cleanDoc(id,d){if(!d||typeof d!=='object')return null;
+  if(id==='core'){const o={own:(Array.isArray(d.own)?d.own:[]).filter(i=>typeof i==='string'&&/^[\w-]{1,24}$/.test(i)).slice(0,400)};if('far'in d)o.far=Math.max(1,int(d.far,1e5,1));
+    for(const k of ['got','spent']){o[k]={};for(const v of keysOf(d[k],/^\w{1,40}$/).slice(0,600))o[k][v]=int(d[k][v],1e6)}
+    if(d.set&&typeof d.set==='object'){o.set={at:when(d.set.at)};for(const c in CATS)if(CATS[c].some(x=>x.id===d.set[c]))o.set[c]=d.set[c];if(typeof d.set.sound==='boolean')o.set.sound=d.set.sound}
+    if(d.cur&&typeof d.cur==='object'){o.cur={n:int(d.cur.n,1e5,1),at:when(d.cur.at)};if(isWord(d.cur.w))o.cur.w=d.cur.w}return o}
+  if(id.startsWith('en_')){const x=cleanOpen(d);return x&&id==='en_'+x.word?x:null}
+  if(/^lv\d{1,4}$/.test(id)){const o={};for(const n of keysOf(d.levels,/^\d{1,6}$/)){const x=d.levels[n]||{},y={};for(const k of ['best','bonus'])if(typeof x[k]==='number')y[k]=int(x[k],1e6);
+      for(const k of ['paid','seen'])if(Array.isArray(x[k]))y[k]=wordList(x[k]);const u=x.runs&&cleanRun(x.runs,+n);if(u)y.runs=u;if(Object.keys(y).length)o[n]=y}return{levels:o}}
+  return null}
+function take(id,raw){ // merge one stored document into G
+  const d=cleanDoc(id,raw);if(!d)return;
   if(id==='core'){for(const k of ['got','spent'])for(const v in d[k]||{})G[k][v]=Math.max(G[k][v]||0,d[k][v]);G.own=join(G.own,d.own);G.far=Math.max(G.far||1,d.far||1);
     if(d.set&&newer(packCore().set,d.set)===d.set){G.setAt=d.set.at;for(const k of SETS_KEYS)if(k in d.set)G[k]=d.set[k]}
     if(d.cur&&newer(packCore().cur,d.cur)===d.cur){G.curAt=d.cur.at;G.cur=d.cur.n;if(d.cur.w)G.uw=d.cur.w}return}
@@ -587,9 +786,9 @@ const atHome=()=>document.body.classList.contains('home');
 const pause=()=>{if(S?.timed&&!S.done&&S.rem==null)S.rem=Math.max(0,S.end-Date.now())};
 const resume=()=>{if(S?.timed&&!S.done&&S.rem!=null){S.end=Date.now()+S.rem;S.rem=null}};
 const isMid=n=>{const s=G.runs[n];return !!s&&!s.done&&s.found.length>0};
-let target='';
+let target='',peek='',shown0=null;
 function home(){
-  pause();sel=[];clearTimeout(msgT);if(S)save();document.body.classList.add('home');status(cloud);
+  pause();decorate();sel=[];clearTimeout(msgT);if(S)save();document.body.classList.add('home');status(cloud);
   const lg=$('logo');lg.className=skinClass(G.skin);lg.innerHTML=[...'tilework'].map((c,i)=>tile(c,G.skin,`data-g="${i+1}" tabindex="-1" aria-hidden="true"`).replace('"tile"',`"tile g${i+1}"`)).join('');
   if(LV.length)tally();const O=Object.values(G.open),P=career(),R=rankOf(P),lo=rankAt(R),hi=rankAt(R+1),num=x=>x.toLocaleString('en-US');
   $('coins').textContent=num(coins());$('hwords').textContent=num(O.reduce((a,x)=>a+x.found.length,0));$('hstars').textContent=num(O.reduce((a,x)=>a+(x.st||0),0));
@@ -644,9 +843,9 @@ function go(n,restart,timed){
 let U=1,UD=1;
 function fit(){ // picks the layout and the sizes for this screen
   const W=innerWidth,H=innerHeight,wide=W>H&&W>=640,tall=!wide&&W>=600&&H>=760,c=(v,top)=>Math.round(Math.max(1,Math.min(top,v))*100)/100,b=document.body,s=document.documentElement.style;
-  b.classList.toggle('wide',wide);b.classList.toggle('tall',tall);
+  const more=(shown0?90:0)+($('news').hidden?0:68);b.classList.toggle('wide',wide);b.classList.toggle('tall',tall);
   U=c(wide?Math.min(W/860,H/545):tall?Math.min(W/500,H/790):1,2);UD=c(wide?Math.min(W/680,H/480):tall?Math.min(W/450,H/660):1,1.7);
-  s.setProperty('--u',U);s.setProperty('--ud',UD);s.setProperty('--uh',c(wide?Math.min(W/860,H/440):tall?Math.min(W/480,H/740):1,2));
+  s.setProperty('--u',U);s.setProperty('--ud',UD);s.setProperty('--uh',c(wide?Math.min(W/860,H/(440+more)):tall?Math.min(W/480,H/(740+more)):1,2));
   if(tall){if($('info').parentNode!==b)b.insertBefore($('info'),$('play'))}else if($('info').parentNode===b)$('slots').before($('info'))}
 function refit(){ // the on-screen keyboard also changes the height, so wait until typing is over
   if(document.activeElement?.matches('input,textarea'))return;const was=innerWidth+'x'+innerHeight;if(was===refit.at)return;refit.at=was;fit();
@@ -791,15 +990,15 @@ const safe=o=>o===null||typeof o==='boolean'||(typeof o==='number'&&isFinite(o))
 $('move').onclick=()=>{if(busy)return;$('mcode').value='';$('mmsg').textContent='';$('mdlg').showModal()};
 $('mcopy').onclick=async()=>{const code='TW1.'+btoa(JSON.stringify(packs()));try{await navigator.clipboard.writeText(code);$('mmsg').textContent='Copied. Paste it on the other device.'}
   catch{$('mcode').value=code;$('mcode').focus();$('mcode').select();$('mmsg').textContent='Copy the selected code above.'}};
-$('mload').onclick=()=>{let d;try{const t=$('mcode').value.replace(/\s+/g,'');if(!t.startsWith('TW1.'))throw 0;d=JSON.parse(atob(t.slice(4)));if(!d.core||!safe(d))throw 0}catch{return $('mmsg').textContent='That code is not complete. Copy it again and paste all of it.'}
+$('mload').onclick=()=>{let d;try{const t=$('mcode').value.replace(/\s+/g,'');if(!t.startsWith('TW1.'))throw 0;if(t.length>4e6)throw 0;d=JSON.parse(atob(t.slice(4)));if(!d.core||!safe(d))throw 0}catch{return $('mmsg').textContent='That code is not complete. Copy it again and paste all of it.'}
   if(!mergeIn(d))return $('mmsg').textContent='That code could not be read. Nothing was changed.';
   S=null;dress();home();save();
   $('mcode').value='';$('mmsg').textContent=`Loaded. You now have ${Object.keys(G.best).length} levels complete and ${coins()} coins.`};
 
 // one way in for saved progress from anywhere: merged, so it only ever adds. Returns false if it cannot be used
-function mergeIn(d){if(!d?.core||!safe(d))return false;const keep=JSON.stringify(G);
+function mergeIn(d){if(!d?.core||!safe(d)||Object.keys(d).length>5000)return false;const keep=JSON.stringify(G);
   try{for(const id in d)take(id,d[id]);if(!d.core.far)G.far=Math.max(G.far||1,beaten()+1);oldFree();for(const c of ['bg','skin','snd','pal','cel'])if(!item(c,G[c]))G[c]=CATS[c][0].id;return true}
-  catch{G=JSON.parse(keep);return false}}
+  catch{G=JSON.parse(keep);G.open=bag(G.open);return false}}
 // the tablet app keeps a second copy of the progress and hands it back at every start, in case the main one was lost
 window.backupProgress=()=>{if(busy)return null;if(S)save();return JSON.stringify(packs())};
 window.restoreProgress=t=>{if(busy)return;let d;try{d=JSON.parse(t)}catch{return}const was=canon(packs()),c=S&&(S.open?S.word:S.n),o=S?.open;
@@ -807,17 +1006,19 @@ window.restoreProgress=t=>{if(busy)return;let d;try{d=JSON.parse(t)}catch{return
   if(atHome()){dress();home()}else if(S){load();dress()}try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
 // after an update, says so once on the menu until it is tapped or a game is started
 function news(){let was;try{was=localStorage.getItem('tilework-ver');localStorage.setItem('tilework-ver',VERSION)}catch{return}
-  if(was!==VERSION&&(was||Object.keys(G.best).length||Object.keys(G.open).length)){$('news').textContent=`Updated to version ${VERSION}`;$('news').hidden=false}}
-$('news').onclick=()=>{$('news').hidden=true};
+  if(was!==VERSION&&(was||Object.keys(G.best).length||Object.keys(G.open).length)){$('news').textContent=`Updated to version ${VERSION}`;$('news').hidden=false;fit()}}
+$('news').onclick=()=>{$('news').hidden=true;fit()};
 window.lowSpace=on=>{$('full').hidden=!on};
 
 /* ---- shop ---- */
-let tab='set';
+let tab='set',shopped=false;
+// holiday goods are on the shelf only in their own week. Once bought they are hers for good
+const live=x=>{const n=season();return!x.ev||n?.e.id===x.ev},forSale=x=>{const n=onNow();return!x.ev||n?.e.id===x.ev},kindOf=id=>SETS.some(s=>s.id===id)?'set':Object.keys(CATS).find(c=>CATS[c].some(x=>x.id===id)),listOf=c=>c==='set'?SETS:CATS[c];
 const has=x=>!x.price||G.own.includes(x.id),item=(c,id)=>CATS[c].find(x=>x.id===id);
 const parts=s=>Object.entries(s.of).map(([c,id])=>[c,item(c,id)]),setCost=s=>Math.ceil(parts(s).filter(([,x])=>!has(x)).reduce((a,[,x])=>a+x.price,0)*.8/5)*5;
-const inUse=x=>tab==='set'?parts(x).every(([c,p])=>G[c]===p.id):G[tab]===x.id;
+const inUse=(x,tab=kindOf(x.id))=>tab==='set'?parts(x).every(([c,p])=>G[c]===p.id):G[tab]===x.id;
 const three=(skin,gs=['g1','g4','g8'])=>gs.map((g,i)=>tile('abc'[i],skin,'tabindex="-1" inert').replace('"tile"',`"tile ${g}"`)).join('');
-function pic(x){
+function pic(x,tab=kindOf(x.id)){
   if(tab==='bg')return `<div class="pic" data-bg="${x.id}"></div>`;
   if(tab==='skin')return `<div class="pic ${skinClass(x.id)}">${three(x.id)}</div>`;
   if(tab==='snd')return `<div class="pic">${icon(x.i)}</div>`;
@@ -826,21 +1027,23 @@ function pic(x){
   const sk=x.of.skin||G.skin,p=x.of.pal&&item('pal',x.of.pal).c.split(' ');
   return `<div class="pic ${skinClass(sk)}" data-bg="${x.of.bg}">${[0,3,7].map((n,i)=>tile('abc'[i],sk,'tabindex="-1" inert'+(p?` style="${glaze(p[n])}"`:'')).replace('"tile"',`"tile g${n+1}"`)).join('')}</div>`}
 function goods(msg=''){
+  const nowOn=season();$('tev').hidden=!nowOn;if(nowOn)$('tev').textContent=nowOn.e.name+' shelf';else if(tab==='ev')tab='set';
+  const shelf=tab==='ev'?[nowOn.e.set,...Object.entries(nowOn.e.set.of).map(([c,i])=>item(c,i))]:listOf(tab).filter(x=>!x.ev||live(x)||(tab==='set'?parts(x).every(p=>has(p[1])):has(x)));
   $('bal').textContent=coins()+' coins';$('shopmsg').textContent=msg;
   $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  $('goods').innerHTML=(tab==='set'?SETS:CATS[tab]).map(x=>{const cost=tab==='set'?setCost(x):x.price,mine=tab==='set'?!cost:has(x),on=mine&&inUse(x);
+  $('goods').innerHTML=(tab==='ev'?`<p id="shelf">${nowOn.look?`On sale ${weekOf(nowOn.e)}.`:`Here until ${MONTH(nowOn.d)}.`} Anything bought is kept for good.</p>`:'')+shelf.map(x=>{const tab=kindOf(x.id),cost=tab==='set'?setCost(x):x.price,mine=tab==='set'?!cost:has(x),on=mine&&inUse(x);
     const tryIt=tab==='snd'?'Hear it':tab==='cel'?'Watch':'Preview';
     return `<div class="item">${pic(x)}<strong>${x.name}</strong>${tab==='set'?`<p>${parts(x).map(([c,p])=>p.name+({snd:' sound',pal:' colors',cel:' win',skin:' tiles',bg:' background'})[c]).join(', ')}</p>`:''}<div class="acts">${tryIt?`<button class="btn try" data-try="${x.id}" aria-label="${tryIt}: ${x.name}">${tryIt}</button>`:''}<button class="btn${!mine&&coins()>=cost?' go':''}" data-id="${x.id}" ${on?'disabled':''} aria-label="${x.name}, ${on?'in use':mine?'use':'buy for '+cost+' coins'}">${on?'In use':mine?'Use':cost}</button></div></div>`}).join('');
-  $('goods').querySelectorAll('[data-bg]').forEach(p=>{const t=THEMES.find(t=>t.id===p.dataset.bg);if(t.m){p.style.backgroundColor=t.c[0];p.style.backgroundImage=art(t,tab==='set'?.6:1);p.style.backgroundSize='190px'}
+  $('goods').querySelectorAll('[data-bg]').forEach(p=>{const t=THEMES.find(t=>t.id===p.dataset.bg);if(t.m){p.style.backgroundColor=t.c[0];p.style.backgroundImage=art(t,p.classList.length>1||p.children.length?.6:1);p.style.backgroundSize='190px'}
     else{p.style.background='#18348f';p.innerHTML='<svg width="100%" height="100%"><defs><pattern id="az" width="46" height="46" patternUnits="userSpaceOnUse"><g fill="none" stroke="#7f9bf5" stroke-width="2"><path d="M0 0h46v46H0z"/><circle r="15"/><circle cx="46" r="15"/><circle cy="46" r="15"/><circle cx="46" cy="46" r="15"/><path fill="#4c6ee0" d="M23 6q8 17 0 34q-8-17 0-34zM6 23q17 8 34 0q-17-8-34 0z"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#az)"/></svg>'}});
 }
 /* ---- preview: a small working copy of the game screen wearing the chosen set or item, with the rest of the current look ---- */
 const BASE=['#2145b8','#18348f','#142c7c','#4c6ee0','#d3deff'],KIND={bg:'Background',skin:'Tiles',snd:'Sound',pal:'Colors',cel:'Win effect'};
 let look,lookT=[];
-function openLook(id){const isSet=tab==='set',x=(isSet?SETS:CATS[tab]).find(x=>x.id===id),of=isSet?x.of:{[tab]:id};
+function openLook(id){const tab=kindOf(id),isSet=tab==='set',x=listOf(tab).find(x=>x.id===id),of=isSet?x.of:{[tab]:id};
   look={tab,of,on:{bg:G.bg,skin:G.skin,snd:G.snd,pal:G.pal,cel:G.cel,...of}};
-  const cost=isSet?setCost(x):has(x)?0:x.price,b=$('lbuy');$('lt').textContent=x.name;b.dataset.id=id;b.disabled=inUse(x)&&!cost||coins()<cost;
-  b.textContent=!cost?(inUse(x)?'In use':'Use'):coins()<cost?`${cost-coins()} short`:`Buy, ${cost}`;
+  const cost=isSet?setCost(x):has(x)?0:x.price,b=$('lbuy');$('lt').textContent=x.name;b.dataset.id=id;b.disabled=inUse(x)&&!cost||coins()<cost||!!cost&&!forSale(x);
+  b.textContent=!cost?(inUse(x)?'In use':'Use'):!forSale(x)?'Not on sale yet':coins()<cost?`${cost-coins()} short`:`Buy, ${cost}`;
   $('mlist').innerHTML=Object.keys(KIND).filter(c=>c in of).map(c=>`<li data-k="${c}">${KIND[c]}: <b>${item(c,of[c]).name}</b></li>`).join('');
   $('look').showModal();$('look').scrollTop=0;playLook()}
 function stopLook(){lookT.forEach(clearTimeout);lookT=[];$('fx')?.remove()}
@@ -856,31 +1059,32 @@ function playLook(){stopLook();wake(true);const{on,of}=look,t=item('bg',on.bg),m
   at(2100,()=>{$('mgo').classList.add('hit');sound('big',5);$('mrows').children[1].outerHTML=row(go.map(i=>W[i]).join(''),go.map(i=>lvl[i]),true);$('mtray').textContent='TEARS +'+sumP;$('mpts').textContent=14+sumP;lvl.forEach((_,i)=>lvl[i]++);rack();[...$('mrack').children].forEach(b=>b.classList.add('up'))});
   at(2250,()=>$('mgo').classList.remove('hit'));at(2900,()=>{now('cel');celebrate(on.cel,m)});at(7000,()=>now(''))}
 $('lagain').onclick=playLook;$('lclose').onclick=()=>$('look').close();$('look').onclose=stopLook;$('store').addEventListener('close',()=>$('look').open&&$('look').close());
-$('lbuy').onclick=()=>{if(!$('look').open)return;tab=look.tab;$('look').close();choose($('lbuy').dataset.id)};
+$('lbuy').onclick=()=>{if(!$('look').open)return;$('look').close();choose($('lbuy').dataset.id)};
 
 function celebrate(id,stage){ // sets the stage for one effect's show(), then clears it away
-  const inShop=$('store').open;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){if(stage)$('mtray').textContent='Win effects are off: reduced motion';else if(inShop)$('shopmsg').textContent='Your device is set to reduce motion, so win effects stay off.';return}
-  $('fx')?.remove();const fx=document.createElement('div'),W=stage?stage.clientWidth:innerWidth/(inShop?UD:1),H=stage?stage.clientHeight:innerHeight/(inShop?UD:1);fx.id='fx';fx.setAttribute('aria-hidden','true');(stage||(inShop?$('store'):document.body)).append(fx);
+  const host=stage||($('party').open?$('party'):$('store').open?$('store'):document.body),inShop=!stage&&host!==document.body;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){if(stage)$('mtray').textContent='Win effects are off: reduced motion';else if(host.id==='store')$('shopmsg').textContent='Your device is set to reduce motion, so win effects stay off.';return}
+  $('fx')?.remove();const fx=document.createElement('div'),W=stage?stage.clientWidth:innerWidth/(inShop?UD:1),H=stage?stage.clientHeight:innerHeight/(inShop?UD:1);fx.id='fx';fx.setAttribute('aria-hidden','true');host.append(fx);
   const add=html=>{fx.insertAdjacentHTML('beforeend',html);return fx.lastElementChild},n=v=>+v.toFixed(3);
   const k={W,H,R:(a,b)=>a+Math.random()*(b-a),
     put(art,z,sec,wait,f,steps=24){const e=add(`<svg viewBox="0 0 60 60" width="${n(z)}" height="${n(z)}">${art.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`);
       e.animate(Array.from({length:steps+1},(_,i)=>{const{x,y,r=0,s=1,sx=1,o=1}=f(i/steps);return{transform:`translate(${n(x-z/2)}px,${n(y-z/2)}px) rotate(${n(r)}deg) scale(${n(s*sx)},${n(s)})`,opacity:n(Math.max(0,Math.min(1,o)))}}),{duration:sec*1000,delay:wait*1000,fill:'forwards'});
       e.style.opacity=0},
     wide(art,sec,frames){add(`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${art}</svg>`).animate(frames,{duration:sec*1000,fill:'both',easing:'ease-in-out'})},
-    shake(sec){const el=stage?$('mrack'):inShop?$('dt2'):$('rack');el.animate(Array.from({length:Math.round(sec*22)},(_,i,a)=>({transform:i%2?`translate(${n(k.R(-3,3))}px,${n(k.R(-4,4))}px)`:'none'})),{duration:sec*1000})}};
+    shake(sec){const el=stage?$('mrack'):inShop?host.querySelector('h3'):$('rack');el.animate(Array.from({length:Math.round(sec*22)},(_,i,a)=>({transform:i%2?`translate(${n(k.R(-3,3))}px,${n(k.R(-4,4))}px)`:'none'})),{duration:sec*1000})}};
   (CELS.find(c=>c.id===id)||CELS[0]).show(k);
   setTimeout(()=>fx.remove(),4600)}
-function openShop(){if(busy)return;goods();$('store').showModal();$('store').scrollTop=0}
+function openShop(){if(busy)return;if(season()&&!shopped){tab='ev';shopped=true}goods();$('store').showModal();$('store').scrollTop=0}
 $('goods').onclick=e=>{const tr=e.target.closest('[data-try]');
-  if(tr){const id=tr.dataset.try;if(tab==='snd')demo(id);else if(tab==='cel')celebrate(id);else openLook(id);return}
+  if(tr){const id=tr.dataset.try,k=kindOf(id);if(k==='snd')demo(id);else if(k==='cel')celebrate(id);else openLook(id);return}
   const b=e.target.closest('[data-id]');if(b)choose(b.dataset.id)};
-function choose(id){const isSet=tab==='set',x=(isSet?SETS:CATS[tab]).find(x=>x.id===id),cost=isSet?setCost(x):has(x)?0:x.price;let msg='';
+function choose(id){const tab=kindOf(id),isSet=tab==='set',x=listOf(tab).find(x=>x.id===id),cost=isSet?setCost(x):has(x)?0:x.price;let msg='';
+  if(cost&&!forSale(x))return goods(`${x.name} is on sale ${weekOf(EVENTS.find(e=>e.id===x.ev))}.`);
   if(cost){if(coins()<cost){key('no',.05);return goods(`${x.name} costs ${cost}. You need ${cost-coins()} more coins.`)}
     spend(cost);for(const p of isSet?parts(x).map(p=>p[1]):[x])if(!has(p))G.own.push(p.id);key('coin',.05);msg=`${x.name} is yours and in use.`}
   if(isSet)for(const[c,p]of parts(x))G[c]=p.id;else G[tab]=x.id;
   G.setAt=Date.now();const y=$('store').scrollTop;dress();home();goods(msg);$('store').scrollTop=y;save()}
-$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t&&t!==tab){tab=t;goods();slide($('goods'))}};
+$('tabs').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t&&t!==tab){tab=t;goods();slide($('goods'))}};
 $('shop').onclick=openShop;$('leave').onclick=()=>$('store').close();
 $('seenb').onclick=()=>$('past').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 /* ---- controls: tiles act on press, so the sound lands with the finger ---- */
@@ -913,7 +1117,9 @@ async function boot(d){
   if(kept?.best&&!kept.got){G.got={[DEV]:G.coins||0}; // older save: coins were one number, and words from unfinished attempts were locked too
     for(const n in G.runs)if(!G.runs[n].done)G.runs[n].free=null}
   if(kept?.best){if(!kept.far)G.far=beaten()+1;G.setAt||=1;G.curAt||=1}
-  delete G.coins;G.got.start=20;
+  delete G.coins;G.got.start=20;G.open=bag(G.open);
+  try{const was=packs(),raw=canon(was),base0=JSON.stringify(G);G=blank();for(const id in was)take(id,was[id]);G.got.start=20;for(const c in CATS)if(!item(c,G[c]))G[c]=CATS[c][0].id;
+    if(canon(packs())!==raw)try{localStorage.setItem(KEY+'-odd',base0)}catch{}}catch{G=blank();G.got.start=20}
   const linked=connect();
   refit();dress();home();
   try{
@@ -927,6 +1133,163 @@ async function boot(d){
   oldFree();busy=false;news();if(G.cur&&!isOpen(G.cur))G.cur=1;
   if(d?.view==='game'&&(G.cur||G.open[G.uw]))play(G.cur);else home();
 }
+
+/* ---- holidays: which one is on, the decorated menu, and the games ---- */
+const DAY=864e5,mid=(d=new Date())=>new Date(d.getFullYear(),d.getMonth(),d.getDate()),gapDays=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/DAY);
+function onNow(now=mid()){let best=null;for(const e of EVENTS)for(const y of [now.getFullYear(),now.getFullYear()+1]){const d=e.on(y),left=gapDays(now,d);if(left>=0&&left<=7&&(!best||left<best.left))best={e,d,left,tag:e.id+y}}return best}
+const season=()=>{const n=onNow();if(!peek)return n;const e=EVENTS.find(e=>e.id===peek);return n?.e===e?n:{e,look:true,left:7,tag:'look'}};
+const MONTH=d=>d.toLocaleDateString('en-US',{month:'long',day:'numeric'}),nextOn=e=>{const n=mid();let d=e.on(n.getFullYear());if(d<n)d=e.on(n.getFullYear()+1);return d},weekOf=e=>{const d=nextOn(e);let s=d;for(let i=7;i>0;i--){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i);if(onNow(x)?.e===e){s=x;break}}return`${MONTH(s)} to ${MONTH(d)}`};
+const leftText=n=>n.look?'Just looking':n.left?`${n.left} day${n.left>1?'s':''} left`:'Last day';
+const pct=(i,n,j=0)=>((i+.5)*100/n+j*(i%2?1:-1)).toFixed(1)+'%';
+const spr=(cls,art,z,css,inner=true)=>`<span class="${cls}" style="${css}">${inner?'<span>':''}<svg viewBox="0 0 60 60" width="${z}" height="${z}">${art}</svg>${inner?'</span>':''}</span>`;
+// the string across the top, hung with n pieces
+const garland=(line,n,piece)=>`<svg style="left:0;top:0" viewBox="0 0 1000 120" preserveAspectRatio="none" width="100%" height="74"><path d="${[0,1,2,3].map(i=>`${i?'':'M0 8'}Q${i*250+125} 96 ${i*250+250} 8`).join('')}" fill="none" stroke="${line}" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>`+[...Array(n)].map((_,i)=>{const x=(i+.5)/n,u=x*4%1,y=8+176*u*(1-u);return piece(i,`left:calc(${(x*100).toFixed(1)}% - 15px);top:${(y*74/120-5).toFixed(0)}px`)}).join('');
+const drift=(cls,arts,n,z,d)=>[...Array(n)].map((_,i)=>{const T=d*(.8+.13*(i*7%5));return spr(cls,arts[i%arts.length],z*(.7+.15*(i*3%5))|0,`left:${pct(i*5%n,n,2)};--d:${T.toFixed(1)}s;--w:-${(T*(i*.618%1)).toFixed(1)}s`)}).join('');
+const cross=(art,z,top,d,w,x='')=>spr('cr'+(x.includes('bk')?' bk':''),art,z,`top:${top};--d:${d}s;--w:${w}s;${x.replace('bk','')}`);
+const ground=(arts,n,z)=>[...Array(n)].map((_,i)=>spr('gr',arts[i%arts.length],z*(.85+.1*(i*3%4))|0,`left:calc(${pct(i,n)} - ${z/2}px);--w:-${(i*.7).toFixed(1)}s`,false)).join('');
+const bursts=(cs,n)=>[...Array(n)].map((_,i)=>spr('pf',BURST(cs[i%cs.length],cs[(i+1)%cs.length]),150+i%3*50,`left:calc(${pct(i*3%n,n)} - 90px);top:${4+i*23%62}%;--d:${3.4+i%3*.7}s;--w:${(i*.8).toFixed(1)}s`,false)).join('');
+const bulb=cs=>(i,p)=>`<svg class="tw" style="${p};--w:-${i%3*.8}s" viewBox="0 0 30 40" width="30" height="40"><rect x="11" y="0" width="8" height="9" rx="2" fill="#0d3520"/><ellipse cx="15" cy="22" rx="9" ry="14" fill="${cs[i%cs.length]}"/><ellipse cx="12" cy="17" rx="2.500" ry="5" fill="#fff" opacity=".6"/></svg>`;
+const flag=cs=>(i,p)=>`<svg style="${p}" viewBox="0 0 30 40" width="30" height="40"><path d="M1 2h28L15 38z" fill="${cs[i%cs.length]}"/></svg>`,hang=(...a)=>(i,p)=>`<svg style="${p}" viewBox="0 0 60 60" width="30" height="30">${a[i%a.length]}</svg>`;
+const DECK={
+ xmas:()=>garland('#0d3520',16,bulb(['#ff4d4d','#ffd23f','#5ec8ff','#6fe08a','#ff8fd0']))+drift('fl',[dot('#fff'),FLAKE,dot('#fff')],20,22,12)+cross(SLEIGH,170,'13%',19,2),
+ ny:()=>garland('#ffe14d',14,flag(['#ff5d9e','#ffe14d','#7fe0ff','#b48cff']))+bursts(['#ffe14d','#7fe0ff','#ff5d9e'],5)+drift('fl',['#ffe14d','#ff5d9e','#7fe0ff','#fff'].map(slip),18,20,9)+drift('ri',[LOON('#ff5d9e'),LOON('#7fe0ff'),LOON('#ffd23f')],5,80,17),
+ val:()=>garland('#ffd7e2',12,hang(HEART('#ff5d7f'),HEART('#fff'),HEART('#ffb1c6')))+drift('ri',[HEART('#ff8fae'),HEART('#ffd7e2'),HEART('#ff5d7f')],16,46,14)+cross(LETTER,84,'22%',21,4),
+ pat:()=>garland('#ffd23f',12,hang(SHAM('#5fe08c'),'<circle cx="30" cy="30" r="22" fill="#ffd23f"/>'))+drift('fl',[SHAM('#5fe08c'),SHAM('#a6f0b9'),SHAM('#5fe08c',4)],16,42,13)+spr('gr',POT,120,'right:6px;--w:0s',false)+spr('pk',TOPHAT,110,'left:4%;--d:11s;--w:2s',false),
+ egg:()=>garland('#fff',12,hang(EGG('#ffc2dc','#fff','#8fd8ff'),EGG('#ffd84d','#ff8fb0','#fff'),EGG('#8fd8ff','#fff','#ffd84d')))+drift('fl',['#ffd1e0','#fff','#ffe9a8'].map(c=>`<ellipse cx="30" cy="30" rx="10" ry="17" fill="${c}"/>`),14,24,12)+ground([TULIP('#ff94b4'),EGG('#ffd84d','#ff8fb0','#fff'),TULIP('#ffd84d'),EGG('#8fd8ff','#fff','#ffd84d'),TULIP('#fff')],9,66)+cross(HOPPER,110,'calc(100% - 128px)',15,1,'--m:hop;--b:.42s'),
+ mom:()=>garland('#ffb0c4',12,hang(RIBBON,ROSE('#ff94b4','#d9688c')))+drift('fl',['#ffd1e0','#ff94b4','#fff'].map(c=>`<ellipse cx="30" cy="30" rx="10" ry="17" fill="${c}"/>`),16,26,12)+cross(th('garden')[1],64,'24%',18,1,'--b:.5s')+cross(th('garden')[1],50,'60%',23,7,'bk--b:.45s')+ground([TULIP('#ff94b4'),BLOOM('#fff','#ffc94a'),TULIP('#ffd84d'),BLOOM('#ffd1e6','#ffc94a')],10,84),
+ jul:()=>garland('#fff',14,flag(['#e2323f','#fff','#3f6fe0']))+bursts(['#ff5d6c','#fff','#8fb4ff','#ffe14d'],7)+drift('ri',[ROCKET],3,60,15),
+ hal:()=>spr('mn','<circle cx="30" cy="30" r="24" fill="#ffe9a8"/><g fill="#ecd08a"><circle cx="22" cy="24" r="4"/><circle cx="38" cy="34" r="6"/><circle cx="24" cy="42" r="3"/></g>',130,'right:4%;top:1%;--w:0s',false)+[8,20,34,52,70].map((y,i)=>cross(BAT(i%2?'#c39be0':'#120a1b'),54+i*9,y+'%',9+i*2.3,i*1.4,(i%2?'bk':'')+'--b:.35s')).join('')+drift('ri',[GHOST],3,64,22)+ground([JACK()],7,74)+spr('pk',GHOST,170,'left:calc(50% - 85px);--d:13s;--w:3s',false),
+ thx:()=>garland('#ffcf6a',12,hang(ACORN,th('autumn')[0]))+drift('fl',[...th('autumn'),ACORN],16,38,12)+cross(TURKEY,118,'calc(100% - 124px)',17,1,'--b:.3s')+ground([COB,th('autumn')[2]||PIE,ACORN],0,70)};
+let shownDay='';
+function decorate(){ // called whenever the menu is drawn
+  const n=season();shownDay=n?n.tag+n.left:'';const key=n?n.e.id+(n.look?1:0):'';$('season').hidden=!n;
+  if(key!==shown0){shown0=key;$('season').innerHTML=n?DECK[n.e.id]():'';fit()}
+  $('party0').hidden=!n;$('shop').innerHTML='Shop'+(n?`<small>${n.e.name} items</small>`:'');if(!n)return;
+  const p=n.look?null:pt0(n);$('party0').innerHTML=`${icon(n.e.bg.m[0])}<span>${n.e.title}<small>${p?.moves.length?'Continue the':n.e.name} ${p?.moves.length?'round you started':'game'}, ${leftText(n).toLowerCase()}</small></span>${icon(n.e.bg.m[1])}`}
+
+/* A round is a number plus the moves made in it. The puzzle is drawn from the number, and the moves are played again to restore it, so a saved round cannot be anything but a real one */
+const PKEY='tilework-party';
+const rng=s=>{let a=2166136261;for(const c of s)a=Math.imul(a^c.charCodeAt(0),16777619);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const mixed=(l,r)=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=r()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+const batch=(list,id,round,n)=>{const per=Math.floor(list.length/n),lap=Math.floor(round/per);return mixed(list,rng(id+lap)).slice(round%per*n,round%per*n+n)};
+function store0(){try{const d=JSON.parse(localStorage.getItem(PKEY))||{};return{tag:typeof d.tag==='string'?d.tag:'',round:int(d.round,9999),moves:(Array.isArray(d.moves)?d.moves:[]).filter(m=>typeof m==='string'&&/^[a-z0-9:]{1,20}$/.test(m)).slice(0,300),days:(Array.isArray(d.days)?d.days:[]).filter(v=>Number.isInteger(v)&&v>=0&&v<8)}}catch{return{tag:'',round:0,moves:[],days:[]}}}
+const pt0=n=>{const d=store0();return d.tag===n.tag?d:{tag:n.tag,round:0,moves:[],days:[]}};
+let P=null;
+const keepP=()=>{if(P&&!P.look)try{localStorage.setItem(PKEY,JSON.stringify({tag:P.tag,round:P.round,moves:P.done?[]:P.moves,days:P.days}))}catch{}};
+const JOBS={ // setup(P): draws the puzzle. move(P, text): '' if it cannot be made, else what to say. scene(P): the picture. ui(P): the controls
+ make:{
+  setup(p,r){p.word=batch(RACKS[p.e.id],p.tag,p.round,1)[0];p.found=[];p.sum=0;if(p.e.id==='pat')this.luck(p)},
+  luck(p){const k=known(p.word).filter(w=>!p.found.includes(w)),c=mixed([...new Set(p.word)],rng(p.tag+p.round+p.found.length));p.lucky=c.find(x=>x!==p.lucky&&k.filter(w=>w.includes(x)).length>2)||c[0]},
+  need:p=>p.e.id==='xmas'?p.found.length>=11?5:3:p.e.id==='ny'?p.found.length>=7?4:3:3,
+  bad(p,w){return w.length<3?'Use at least three letters':w===p.word?'That one was given to you':p.found.includes(w)?w.toUpperCase()+' is already in':!all.has(w)?w.toUpperCase()+' is not in the dictionary':w.length<this.need(p)?(p.e.id==='xmas'?'The star needs five letters or more':'From three to midnight, use four letters or more'):''},
+  move(p,w){const h={};for(const c of p.word)h[c]=(h[c]||0)+1;if(!fits(w,h)||this.bad(p,w))return'';p.found.push(w);const W=w.toUpperCase(),n=p.found.length,id=p.e.id;
+   if(id==='xmas'){p.done=n>=12;return n===11?`${W} is up. Now a word of five letters or more for the star`:p.done?`${W} lights the star!`:`${W} is on the tree. ${11-n} more, then the star`}
+   if(id==='ny'){p.done=n>=10;return p.done?'Happy New Year!':`${W}! ${10-n} to go`}
+   if(id==='pat'){const c=w.includes(p.lucky)?3:1,L=p.lucky.toUpperCase();p.sum+=c;p.done=p.sum>=24;this.luck(p);return p.done?'The pot is full!':c>1?`Lucky ${L}! ${W} drops 3 coins`:`${W} drops 1 coin`}
+   const c=w.length*(w.length>5?2:1);p.sum+=c;p.done=p.sum>=45;return p.done?`${W} sets off the finale!`:`${W} goes up, ${c} letters${w.length>5?', counted double':''}`},
+  scene(p){return PICS[p.e.id](p)},
+  hint(p){const m=this.need(p),k=known(p.word).filter(w=>!p.found.includes(w)&&w.length>=m&&(p.e.id!=='pat'||w.includes(p.lucky))),e=k.filter(w=>w.length<=Math.max(5,m)),l=e.length?e:k;if(!l.length)return'Any word will do here';const w=l[Math.random()*l.length|0];return`Try ${w.length} letters starting with ${w.slice(0,2).toUpperCase()}`}},
+ mix:{
+  setup(p){p.list=batch(Object.keys(CLUES[p.e.id]),p.tag,p.round,6);p.found=[];this.next(p)},
+  next(p){p.word=p.list[p.found.length]||'';p.given=0;if(p.word){const r=rng(p.word+p.round);let a;do a=mixed(p.word,r).join('');while(a===p.word);p.jumble=a}},
+  move(p,w){if(w!==p.word)return'';p.found.push(w);p.done=p.found.length>=6;this.next(p);return p.done?(p.e.id==='val'?'The box is full!':'Dinner is served!'):`${w.toUpperCase()} is right`},
+  scene(p){return PICS[p.e.id](p)}},
+ guess:{
+  setup(p){const r=rng(p.tag+p.round),ks=mixed(Object.keys(SPOOKY),r).slice(0,3);p.list=ks.map(k=>[k,batch(SPOOKY[k],p.tag+k,p.round,1)[0]]);p.at=0;p.won=0;this.next(p)},
+  next(p){p.tried='';p.lit=7;[p.clue,p.word]=p.list[p.at]||['','']},
+  move(p,c){if(!/^[a-z]$/.test(c)||p.tried.includes(c)||p.done)return'';p.tried+=c;const w=p.word,W=w.toUpperCase(),C=c.toUpperCase();
+   if(!w.includes(c)){p.lit--;if(p.lit)return`No ${C}. ${p.lit} pumpkin${p.lit>1?'s':''} still lit`;p.tried='';p.lit=7;return`It was ${W}. The pumpkins are lit again, so here is another try`}
+   if([...w].every(x=>p.tried.includes(x))){p.at++;p.won++;p.done=p.at>=3;this.next(p);return p.done?`${W}! The house is all lit up`:`${W}! A window lights up`}return`Yes, there is ${/[aefhilmnorsx]/.test(c)?'an':'a'} ${C}`},
+  scene(p){return PICS.hal(p)},
+  hint(p){const c=[...p.word].filter(x=>!p.tried.includes(x));return`Try the letter ${c[Math.random()*c.length|0].toUpperCase()}`}},
+ seek:{
+  setup(p){const N=8,list=batch(HIDDEN[p.e.id].filter(w=>w.length<=N),p.tag,p.round,6),dirs=p.e.id==='egg'?[1,N]:[1,N,N+1];
+   for(let t=0;;t++){const r=rng(p.tag+p.round+':'+t),g=Array(64).fill('');let ok=true;p.at={};
+    for(const w of [...list].sort((a,b)=>b.length-a.length)){let put=false;for(let i=0;i<120&&!put;i++){const d=dirs[r()*dirs.length|0],dx=d===N?0:1,dy=d===1?0:1,x=r()*(N-(dx?w.length-1:0))|0,y=r()*(N-(dy?w.length-1:0))|0,s=y*N+x;if([...w].every((c,k)=>!g[s+d*k]||g[s+d*k]===c)){[...w].forEach((c,k)=>g[s+d*k]=c);p.at[w]=[...w].map((_,k)=>s+d*k);put=true}}if(!put){ok=false;break}}
+    if(ok){p.grid=g.map(c=>c||'bcdfghjklmnprstvwyaeo'[r()*21|0]);break}}
+   p.list=list;p.found=[];p.word=''},
+  line(a,b){const N=8,dx=b%N-a%N,dy=(b/N|0)-(a/N|0),n=Math.max(Math.abs(dx),Math.abs(dy));return n&&(!dx||!dy||Math.abs(dx)===Math.abs(dy))?[...Array(n+1)].map((_,k)=>a+k*(Math.sign(dx)+N*Math.sign(dy))):[a]},
+  move(p,m){const[a,b]=m.split(':').map(Number);if(!(a>=0&&a<64&&b>=0&&b<64))return'';const s=this.line(a,b).map(i=>p.grid[i]).join(''),w=[s,[...s].reverse().join('')].find(w=>p.list.includes(w)&&!p.found.includes(w));if(!w)return'';
+   p.found.push(w);p.cells??={};p.cells[w]=this.line(a,b);p.done=p.found.length>=6;return p.done?(p.e.id==='egg'?'Every egg is found!':'What a lovely bouquet!'):`You found ${w.toUpperCase()}`},
+  scene:()=>'',
+  hint(p){const w=p.list.find(w=>!p.found.includes(w));return`${w.toUpperCase()} starts in row ${(p.at[w][0]/8|0)+1}, column ${p.at[w][0]%8+1}`}}
+};
+const pic0=(s,bg='var(--well)')=>`<svg viewBox="0 0 360 190" aria-hidden="true"><rect width="360" height="190" fill="${bg}"/>${s}</svg>`,at0=(x,y,s,a,c='')=>`<g transform="translate(${x-30*s} ${y-30*s}) scale(${s})"><g class="${c}">${a}</g></g>`;
+const sky=(n,c='#fff')=>[...Array(n)].map((_,i)=>`<circle cx="${i*97%360}" cy="${i*53%110+4}" r="${1+i%3*.5}" fill="${c}" opacity=".7"/>`).join('');
+const hills=c=>`<path fill="${c}" d="M0 172q60-26 130-10t120-4t110 6v26H0z"/>`;
+const PICS={
+ xmas(p){const n=p.found.length,L=[[180,52],[163,76],[197,80],[148,104],[180,102],[212,106],[134,134],[160,136],[188,130],[214,140],[236,134]],C=['#e2323f','#ffd23f','#4aa5ff','#ff8fd0','#fff'];
+  return pic0(sky(26)+`<path fill="#eaf4ff" d="M0 166q90-18 180-4t180-2v30H0z"/><rect x="169" y="148" width="22" height="24" fill="#7a4a2a"/><g fill="#1f8a50"><path d="M180 84l72 68H108z"/><path d="M180 52l56 60H124z" fill="#249a5a"/><path d="M180 22l40 52h-80z" fill="#2aaa64"/></g><path d="M146 82q34 16 70-2M128 118q52 20 104 0M116 146q64 20 128 0" fill="none" stroke="#ffe9a8" stroke-width="2.500" stroke-dasharray="1 9" stroke-linecap="round"/>`
+   +L.map(([x,y],i)=>i<n?at0(x,y,.3+.045*Math.min(6,p.found[i].length),BAUBLE(C[i%5]),i===n-1&&p.fresh?'pop':''):`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#fff" stroke-width="1.500" stroke-dasharray="3 3" opacity=".7"/>`).join('')
+   +(p.done?at0(180,22,1.15,BURST('#fff6cf','#ffe14d'),'pop'):'')+at0(180,20,.62,STAR(p.done?'#ffe14d':n>=11?'#ffffff55':'#ffffff22'))+at0(66,156,.75,GIFT('#e2323f','#ffe14d'))+at0(296,158,.7,GIFT('#4aa5ff','#fff'))+(n>5?at0(104,164,.5,GIFT('#fffdf6','#2aaa64')):''),'#16254f')},
+ ny(p){const n=p.found.length,y=34+n*8.6,left=10-n;return pic0(sky(30)+[[0,44,90],[44,34,66],[78,40,104],[250,42,96],[292,30,70],[322,38,112]].map(([x,w,h],b)=>`<rect x="${x}" y="${190-h}" width="${w}" height="${h}" fill="#0f1433"/>`+[...Array(Math.floor(h/20)*2)].map((_,i)=>`<rect x="${x+7+i%2*(w/2-3)}" y="${198-h+(i>>1)*19}" width="8" height="10" fill="${(i*7+b*3)%10<n?'#ffe14d':'#2a3266'}"/>`).join('')).join('')
+   +`<rect x="177" y="24" width="6" height="130" fill="#8b96c9"/><rect x="136" y="150" width="88" height="40" fill="#0f1433"/><text x="180" y="180" text-anchor="middle" font-family="Paytone One,Arial Black,sans-serif" font-size="${left?28:17}" fill="#ffe14d">${left||'HAPPY'}</text><g><circle cx="180" cy="${y}" r="21" fill="#dfe6ff"/><path d="M160 ${y}h40M164 ${y-11}h32M164 ${y+11}h32M180 ${y-20}q-17 20 0 40q17-20 0-40" fill="none" stroke="#7d8ee6" stroke-width="1.500"/><path fill="#ff5d9e" d="M180 ${y-19}l5 9l-5 6l-5-6zM169 ${y-2}l6 5l-6 5l-6-5zM191 ${y-2}l6 5l-6 5l-6-5z"/></g>`+(p.done?at0(84,54,1.7,BURST('#ffe14d','#ff5d9e'),'pop')+at0(274,48,1.8,BURST('#7fe0ff','#fff'),'pop')+at0(232,96,1,BURST('#ff5d9e','#ffe14d'),'pop'):''),'#1a2150')},
+ pat(p){const q=Math.min(1,p.sum/24);return pic0(hills('#1f9a55')+['#ff5d5d','#ff9a3d','#ffd23f','#59d98a','#6fb8ff','#a98bff'].map((c,i)=>{const r=128-i*9;return`<path d="M${150-r} 158A${r} ${r} 0 0 1 ${150+r} 158" fill="none" stroke="${c}" stroke-width="9" pathLength="100" stroke-dasharray="${q*100} 101"/>`}).join('')
+   +[...Array(Math.min(24,p.sum))].map((_,i)=>{const row=i<8?0:i<15?1:i<20?2:3,k=i-[0,8,15,20][row],m=[8,7,5,4][row];return`<g class="${i>=p.sum-(p.last||0)&&p.fresh?'pop':''}"><circle cx="${278+(k-(m-1)/2)*11}" cy="${118-row*10}" r="8" fill="#ffd23f" stroke="#d99a14" stroke-width="2"/></g>`}).join('')
+   +`<path fill="#262a33" d="M232 118h92q18 56-22 62h-48q-40-6-22-62z"/><rect x="226" y="114" width="104" height="12" rx="6" fill="#3b414e"/><text x="278" y="160" text-anchor="middle" font-family="Paytone One,Arial Black,sans-serif" font-size="22" fill="#ffd23f">${Math.min(24,p.sum)} of 24</text>`+at0(60,160,.8,SHAM('#5fe08c'))+at0(110,170,.5,SHAM('#a6f0b9')),'#0d4f6b')},
+ jul(p){const C=[['#ff4d5e','#fff'],['#fff','#5f95ff'],['#5f95ff','#ffe14d'],['#ffe14d','#ff4d5e']],q=Math.min(1,p.sum/45);return pic0(sky(24)+p.found.map((w,i)=>{const s=.42+.17*w.length;return at0(40+(i*103+17)%286,30+(i*41)%78,s,BURST(...C[i%4]),i===p.found.length-1&&p.fresh?'pop':'')}).join('')
+   +`<path fill="#0a1230" d="M0 160h30v-18h22v18h40v-28l18-12l18 12v28h60v-14h26v14h50v-24h30v24h66v30H0z"/><rect x="14" y="170" width="216" height="12" rx="6" fill="#24356f"/><rect x="14" y="170" width="${216*q}" height="12" rx="6" fill="#ffe14d"/><text x="346" y="181" text-anchor="end" font-family="Figtree,sans-serif" font-weight="700" font-size="14" fill="#fff">${Math.min(45,p.sum)} of 45 letters</text>`,'#142257')},
+ val(p){const C=['#ffc2dc','#fff0a0','#c9f2c0','#bfe6ff','#ffd2a8','#e2cdff'];return pic0(`<rect x="14" y="8" width="332" height="174" rx="16" fill="#c9234a"/><rect x="22" y="16" width="316" height="158" rx="11" fill="#fff4ef"/>`+[0,1,2,3,4,5].map(i=>{const x=75+i%3*105,y=54+(i/3|0)*80,w=p.found[i];return at0(x,y,1.45,HEART(w?C[i]:'#f3d5d5'),i===p.found.length-1&&p.fresh?'pop':'')+(w?`<text x="${x}" y="${y+2}" text-anchor="middle" font-family="Paytone One,Arial Black,sans-serif" font-size="${Math.min(15,98/w.length)}" fill="#a81e4a">${w.toUpperCase()}</text>`:`<text x="${x}" y="${y+6}" text-anchor="middle" font-family="Paytone One,Arial Black,sans-serif" font-size="22" fill="#d9a5a8">?</text>`)}).join(''),'#7c1c39')},
+ thx(p){return pic0(`<path fill="#8a5a2c" d="M0 60h360v130H0z"/><path fill="#fff4e0" d="M12 46h336l12 144H0z"/><path d="M0 178h360" stroke="#e8b45a" stroke-width="6"/>`+[0,1,2,3,4,5].map(i=>{const x=70+i%3*110,y=80+(i/3|0)*66,on=i<p.found.length;return`<ellipse cx="${x}" cy="${y+12}" rx="48" ry="15" fill="#dfe3ea"/><ellipse cx="${x}" cy="${y+10}" rx="38" ry="10" fill="#fff"/>`+(on?at0(x,y-10,1.05,DISHES[(i+p.round)%6],i===p.found.length-1&&p.fresh?'pop':''):`<path fill="#b9c1cd" d="M${x-32} ${y+10}q0-34 32-34t32 34z"/><circle cx="${x}" cy="${y-27}" r="5" fill="#8f99a8"/><path d="M${x-22} ${y+2}q2-16 16-20" fill="none" stroke="#fff9" stroke-width="3"/>`)}).join(''),'#5a3512')},
+ hal(p){const w=i=>i<p.won,win=(x,y,i)=>`<g class="${i===p.won-1&&p.fresh?'pop':''}"><rect x="${x}" y="${y}" width="30" height="34" rx="${i?3:15}" fill="${w(i)?'#ffd23f':'#1c1026'}"/></g><path d="M${x+15} ${y}v34M${x} ${y+17}h30" stroke="#3a2352" stroke-width="3"/>`;
+  return pic0(sky(22,'#ffe9a8')+`<circle cx="306" cy="38" r="24" fill="#ffe9a8"/>`+at0(60,40,.8,BAT('#0f0717'))+at0(262,66,.6,BAT('#0f0717'))+`<path fill="#120a1b" d="M0 158q90-20 180-6t180 2v36H0z"/><path fill="#3a2352" d="M108 156V88h144v68zM150 88V48h60v40z"/><path fill="#24143a" d="M98 90l24-26h40v26zM262 90l-24-26h-40v26zM142 50l38-38l38 38z"/>`+win(165,54,0)+win(118,98,1)+win(212,98,2)+`<path fill="${p.done?'#ffd23f':'#1c1026'}" d="M164 156v-34q16-18 32 0v34z"/><circle cx="190" cy="140" r="2.500" fill="#f58220"/>`+(p.done?at0(180,138,.6,GHOST,'pop'):'')+[...Array(7)].map((_,i)=>at0(30+i*50,166,.72,JACK(i<p.lit))).join(''),'#33205a')}
+};
+function openP(again){const n=season();if(!n||busy)return;const d=n.look?{tag:'look',round:again?P.round:0,moves:[],days:[]}:pt0(n);
+  const e=n.e,job=JOBS[e.kind];P={e,job,look:!!n.look,left:n.left,tag:n.tag,round:d.round,days:d.days,moves:[],sel:[],sel0:-1};job.setup(P,rng(P.tag+P.round));
+  for(const m of d.moves){if(P.done||!job.move(P,m))break;P.moves.push(m)}if(P.done){P.round++;P.moves=[];P.done=false;job.setup(P)}
+  $('pt').textContent=e.title;$('phow').textContent=e.how;P.mixup=null;drawP(P.moves.length?'Welcome back. Your round is just as you left it.':'');if(!$('party').open)$('party').showModal();$('party').scrollTop=0;fitP()}
+function fitP(){const d=$('party'),s=document.documentElement.style;s.removeProperty('--up');for(let i=0,z=UD;i<4&&d.scrollHeight>d.clientHeight+1&&z>1;i++){z=Math.max(1,z*Math.min(.97,(d.clientHeight-10)/d.scrollHeight));s.setProperty('--up',z.toFixed(3))}}
+addEventListener('resize',()=>$('party').open&&setTimeout(()=>{drawP();fitP()},50));
+function rackP(){if(P.mixup&&P.mixup.length===(P.e.kind==='mix'?P.jumble:P.word).length&&P.mixFor===P.word)return P.mixup;P.mixFor=P.word;const n=(P.e.kind==='mix'?P.jumble:P.word).length;return P.mixup=[...Array(n).keys()]}
+const lettersP=()=>P.e.kind==='mix'?P.jumble:P.word;
+function drawP(msg,bad){const k=P.e.kind,p=P;p.said=msg||p.said||'';const say0=msg||(k==='mix'&&!p.done?CLUES[p.e.id][p.word]:k==='guess'&&!p.done?`Word ${p.at+1} of 3: a ${p.clue}`:k==='seek'&&!p.done?`${6-p.found.length} left to find`:k==='make'?p.e.id==='xmas'?p.found.length>=11?'Five letters or more for the star':`${11-p.found.length} ornaments to hang`:p.e.id==='ny'?`${10-p.found.length} to midnight`:p.e.id==='pat'?`Lucky letter: ${p.lucky.toUpperCase()}`:`${Math.max(0,45-p.sum)} letters to go`:'');
+  $('pbody').className=k==='seek'?'seek':'';const m=$('pmsg');m.textContent=p.done?'':say0;m.classList.remove('no');if(bad){void m.offsetWidth;m.classList.add('no');key('no')}
+  if(k==='seek')seekP();else{const s=p.job.scene(p);if(s!==p.drawn){$('pscene').innerHTML=s;p.drawn=s}}
+  $('phow').hidden=p.done;
+  if(p.done){const i=$('pin');i.innerHTML=`<div id="pend"><strong>${p.won1||'Well done!'}</strong><span class="paid">${p.paid||''}</span><div class="row"><button class="go" data-p="next">Play another</button></div></div>`;return}
+  if(k==='guess'){$('pin').innerHTML=`<div id="pword" aria-label="The hidden word">${[...p.word].map(c=>`<span>${p.tried.includes(c)?c.toUpperCase():''}</span>`).join('')}</div><div id="pkeys">${[...'abcdefghijklmnopqrstuvwxyz'].map(c=>`<button data-c="${c}" ${p.tried.includes(c)?'disabled':''} class="${p.word.includes(c)?'yes':''}">${c.toUpperCase()}</button>`).join('')}<button data-p="hint" style="grid-column:span 2;font-size:16px">Hint</button></div>`;return}
+  if(k==='seek'){$('pin').innerHTML=`<ul id="plist">${p.list.map((w,i)=>`<li class="${p.found.includes(w)?'got':''}">${icon(FOUND[p.e.id][i])}${w.toUpperCase()}</li>`).join('')}</ul><div class="row"><button data-p="hint">Hint</button></div>`;return}
+  const L=lettersP(),o=rackP(),n=L.length,cols=n<=5?n:Math.ceil(n/2),W=Math.min(76,Math.floor((($('pin').clientWidth||340)-8*(cols-1))/cols)),w=Math.min(W,n>5?66:76);
+  $('pin').innerHTML=`<div id="ptray">${k==='mix'?[...L].map((_,i)=>`<span class="${i<p.sel.length?'':'gap'}">${i<p.sel.length?L[p.sel[i]].toUpperCase():''}</span>`).join(''):p.sel.map(i=>`<span>${L[i].toUpperCase()}</span>`).join('')}</div>
+   <div id="prack" class="${skinClass(G.skin)}" style="--w:${w}px">${o.map(i=>tile(L[i],G.skin,`data-i="${i}"`).replace('"tile"',`"tile g${1+i*3%7}${p.sel.includes(i)?' on':''}${p.e.id==='pat'&&L[i]===p.lucky?' lucky':''}"`)).join('')}</div>
+   ${k==='make'?`<button class="btn go" data-p="enter" style="display:block;width:100%;min-height:56px;margin-top:14px;font:400 21px/1 var(--big)" ${p.sel.length<3?'disabled':''}>Enter</button>`:''}
+   <div class="row"><button data-p="clear" ${p.sel.length?'':'disabled'}>Clear</button><button data-p="mix">Shuffle</button><button data-p="hint">Hint</button></div>`}
+const FOUND={egg:[EGG('#ffb3cf','#fff','#ff7da8'),EGG('#ffd98a','#fff','#f5a637'),EGG('#a9e6b3','#fff','#4fb872'),EGG('#a8dcff','#fff','#4a9fe0'),EGG('#d6c0ff','#fff','#9670d6'),EGG('#ffc3a0','#fff','#ff8a4d')],mom:[TULIP('#ff94b4'),BLOOM('#ffd98a','#c97a1a'),TULIP('#fff'),BLOOM('#a8dcff','#ffe14d'),BLOOM('#d6c0ff','#ffe14d'),TULIP('#ff9f5a')]};
+function seekP(){const p=P,hit={};for(const w of p.found)for(const i of p.cells?.[w]||[])hit[i]=p.list.indexOf(w);if(!$('pgrid')||p.drawn!==p.round+p.tag){p.drawn=p.round+p.tag;$('pscene').innerHTML=`<div id="pgrid" style="padding:6px">${p.grid.map((c,i)=>`<button data-g="${i}" aria-label="${c.toUpperCase()}, row ${(i/8|0)+1}, column ${i%8+1}">${c.toUpperCase()}</button>`).join('')}</div>`}
+  [...$('pgrid').children].forEach((b,i)=>b.className=(i in hit?'f'+hit[i]:'')+(i===p.sel0?' a':''))}
+function moveP(m){const p=P,done0=p.done,was=p.sum||0,said=p.job.move(p,m);if(!said)return false;p.moves.push(m);p.sel=[];p.fresh=true;p.last=(p.sum||0)-was;tap('big',m.length);
+  if(p.done&&!done0){p.won1=said;finishP()}drawP(said);p.fresh=false;keepP();clearTimeout(p.t);if(!p.done)p.t=setTimeout(()=>{if(P===p&&!p.done&&!p.sel.length&&p.sel0<0)drawP()},p.e.kind==='mix'?1600:3600);return true}
+function finishP(){const p=P;key('win',.35);celebrate(p.e.cel.id);
+  if(p.look)p.paid='No coins while just looking.';
+  else{const d=7-p.left,first=!p.days.includes(d);if(first){p.days.push(d);const k='h_'+p.tag;G.got[k]=Math.max(G.got[k]||0,50*p.days.length)}else earn(20);p.paid=first?"Today's holiday gift: 50 coins":'You earned 20 coins';key('coin',.9);save()}
+  p.round++;if(atHome())home()}
+$('party0').onclick=()=>openP();
+$('party').addEventListener('close',()=>{if(P){clearTimeout(P.t);keepP()}$('fx')?.remove();if(atHome())home()});
+const pickP=i=>{const p=P;if(!p||p.done)return;const k=p.sel.indexOf(i);k<0?p.sel.push(i):p.sel.splice(k,1);tap('down',p.sel.length);
+  if(p.e.kind==='mix'&&p.sel.length===p.word.length){const w=p.sel.map(i=>p.jumble[i]).join('');if(moveP(w))return;p.sel=[];return drawP(all.has(w)?`${w.toUpperCase()} is a word, but not this one`:'Not quite. Try again',true)}drawP(p.e.kind==='mix'?'':undefined)};
+const enterP=()=>{const p=P,w=p.sel.map(i=>p.word[i]).join('');if(!w||moveP(w))return;const b=p.job.bad(p,w);p.sel=[];drawP(b,true)};
+let pAt=0;
+$('party').onpointerdown=e=>{const t=e.target.closest('#prack .tile'),g=e.target.closest('[data-g]');if(e.button)return;
+  if(t){pAt=Date.now();pickP(+t.dataset.i)}else if(g&&!P.done){pAt=Date.now();const i=+g.dataset.g,a=P.sel0;try{e.target.releasePointerCapture?.(e.pointerId)}catch{}
+    if(a>=0&&a!==i){P.sel0=-1;P.from=-1;endP(a,i)}else if(a===i){P.sel0=-1;P.from=-1;seekP()}else{P.sel0=P.from=i;tap('down',1);seekP()}}};
+$('party').onpointerup=e=>{const g=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('[data-g]');if(!g||!P||P.from==null||P.from<0)return;const a=P.from,i=+g.dataset.g;P.from=-1;if(i!==a){P.sel0=-1;endP(a,i)}};
+function endP(a,b){if(!moveP(a+':'+b)){const w=P.job.line(a,b).map(i=>P.grid[i]).join('').toUpperCase();drawP(w.length<2?'Pick two letters in a straight line':w+' is not on the list',true)}}
+$('party').onclick=e=>{const b=e.target.closest('button');if(!b||!P)return;const a=b.dataset.p,c=b.dataset.c;
+  if(b.matches('.tile')){if(Date.now()-pAt>1200)pickP(+b.dataset.i);return}
+  if(b.dataset.g!=null&&Date.now()-pAt>1200){const i=+b.dataset.g,s=P.sel0;if(s<0)P.sel0=i;else{P.sel0=-1;if(s!==i)return endP(s,i)}return seekP()}
+  if(c)moveP(c);if(a==='enter')enterP();if(a==='clear'){P.sel=[];drawP()}if(a==='mix'){P.mixup=mixed(rackP(),Math.random);drawP(P.e.kind==='mix'?'':undefined)}
+  if(a==='hint'){if(P.e.kind==='mix'){P.given=Math.min(P.word.length-1,P.given+1);const s=[];for(const c of P.word.slice(0,P.given))s.push([...P.jumble].findIndex((x,i)=>x===c&&!s.includes(i)));P.sel=s;drawP()}else drawP(P.job.hint(P))}
+  if(a==='next'){keepP();openP(true)}};
+$('party').addEventListener('keydown',e=>{const p=P;if(!p||p.done||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.key.toLowerCase(),k=p.e.kind;
+  if(k==='guess'&&/^[a-z]$/.test(c)){moveP(c);return}if(k!=='make'&&k!=='mix')return;
+  if(/^[a-z]$/.test(c)&&!e.repeat){const i=[...lettersP()].findIndex((x,i)=>x===c&&!p.sel.includes(i));if(i>=0)pickP(i);else key('no')}
+  else if(e.key==='Backspace'){p.sel.pop();drawP()}else if(e.key==='Enter'&&k==='make'&&p.sel.length&&!e.target.closest('button')){e.preventDefault();enterP()}});
+// tapping the version line seven times opens a chooser for looking at any holiday early
+let peeks=0,peekT;$('kept').onclick=()=>{clearTimeout(peekT);peekT=setTimeout(()=>peeks=0,2500);if(++peeks<7)return;peeks=0;
+  $('plook').innerHTML=EVENTS.slice().sort((a,b)=>nextOn(a)-nextOn(b)).map(e=>`<button class="btn" data-e="${e.id}">${icon(e.bg.m[0])}<span>${e.name}: ${e.title}<small>${weekOf(e)}</small></span></button>`).join('')+(peek?'<button class="btn go" data-e="">Stop looking</button>':'');$('pick').showModal();$('pick').scrollTop=0};
+$('plook').onclick=e=>{const b=e.target.closest('[data-e]');if(b){peek=b.dataset.e;$('pick').close();home()}};
+setInterval(()=>{if(atHome()&&!document.hidden&&LV.length&&!document.querySelector('dialog[open]')){const n=season(),k=n?n.tag+n.left:'';if(k!==shownDay)home()}},60000); // the menu changes over by itself at midnight
+
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{pause();const c=JSON.parse(JSON.stringify(G));if(!atHome())resume();return{G:c,view:atHome()?'home':'game'}});
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script>
