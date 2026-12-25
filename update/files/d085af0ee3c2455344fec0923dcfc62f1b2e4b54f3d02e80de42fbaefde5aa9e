@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IL3crmBy/M238ljS1/7wuAbhQ+vTOdZIEH/w2RQlHeY=' 'sha256-BKOz67VSBcQKtzlLbNmu/nJe1MUiZtMSE2THo5ppWZE='; style-src 'self' 'unsafe-inline'; img-src data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IL3crmBy/M238ljS1/7wuAbhQ+vTOdZIEH/w2RQlHeY=' 'sha256-5Jcnrnbd15t5krlTEXjwhKg+NQ2wHDoBLz3IpJaBSCo='; style-src 'self' 'unsafe-inline'; img-src data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tilework word game</title>
 <meta name="claude:search" content="A word game with letter tiles. In the main unlimited mode you find as many real words as you can inside one word, with no clock, earning stars, coins and player ranks. Tiles change color and score more each time they are used. A ladder of level challenges with limited rows and timed runs is optional. Coins buy themed backgrounds, tile shapes, key sounds, colors and win effects such as cats, baseball and space. Similar to anagram games, Text Twist or Wordscapes.">
@@ -42,19 +42,19 @@ dialog::backdrop{opacity:0;transition:opacity .22s,overlay .22s allow-discrete,d
 #home #cont{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px}#cont span{flex:1}#cont svg{width:52px;height:52px;padding:7px;flex:none;background:var(--deep);border-radius:12px}#snd{display:flex;align-items:center;justify-content:center;gap:8px}#snd svg{width:30px;height:30px}
 #cont small{display:block;font:700 15px/1.35 Figtree,sans-serif}#cont:disabled{box-shadow:none;background:var(--well);color:var(--soft);border-color:var(--well)}
 #newver[hidden],#full[hidden],#news[hidden]{display:none}#home #news{white-space:normal;line-height:1.3;padding:8px 14px;background:#fffdf6;color:#1b2f7d;border-color:#fffdf6}#full{margin:0;background:#ffe14d;color:#14152b;border-radius:12px;padding:10px 14px;font-weight:700}#kept{margin:0;text-align:center;font-size:14px;align-self:center;background:var(--bg);color:var(--soft);border-radius:8px;padding:2px 10px}
-#rank{border:0;width:100%;text-align:left;font:500 14px/1.45 Figtree,sans-serif;background:var(--deep);border-radius:14px;padding:9px 14px;font-size:14px;color:var(--soft);display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}#rank b{font:400 19px/1.2 var(--big);color:#fff}#rank div{grid-column:1/-1;height:9px;border-radius:5px;background:var(--well);overflow:hidden;margin-top:4px}#rank i{display:block;height:100%;background:var(--sun)}#map small,#today small{display:block;font:700 13px/1.25 Figtree,sans-serif;color:var(--soft)}
+#rank{border:0;width:100%;text-align:left;font:500 14px/1.45 Figtree,sans-serif;background:var(--deep);border-radius:14px;padding:9px 14px;font-size:14px;color:var(--soft);display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}#rank b{font:400 19px/1.2 var(--big);color:#fff}#rank div{grid-column:1/-1;height:9px;border-radius:5px;background:var(--well);overflow:hidden;margin-top:4px}#rank i{display:block;height:100%;background:var(--sun)}#map small,#today small,#idea small{display:block;font:700 13px/1.25 Figtree,sans-serif;color:var(--soft)}
 #menu,#menu2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 </style>
 <section id="home" aria-label="Main menu"><div class="in">
 <div class="side"><h1 id="logo" aria-label="Tilework"></h1>
 <button id="rank"></button>
-<div id="sums"><div class="stat"><b id="hwords">0</b>words found</div><div class="stat"><b id="hstars">0</b>stars</div><div class="stat"><b id="coins">0</b>coins</div></div></div>
+<div id="sums"><div class="stat"><b id="hwords">0</b>words found</div><div class="stat"><b id="hstars">0</b><span id="hstarl">stars</span></div><div class="stat"><b id="coins">0</b>coins</div></div></div>
 <div class="side"><button class="btn" id="news" hidden></button>
 <p id="full" role="alert" hidden>This tablet is almost out of storage. Please free some space so your progress keeps saving.</p>
 <button class="btn go" id="newver" hidden>Update ready. Tap to get it</button>
 <button id="cont" class="btn go" disabled>Loading</button>
 <button class="btn" id="party0" hidden></button>
-<div id="menu"><button class="btn" id="today">Today's word</button><button class="btn" id="free">Choose a word</button><button class="btn" id="map"></button><button class="btn" id="shop">Shop</button><button class="btn" id="opts">Settings</button><button class="btn" id="rules">How to play</button></div>
+<div id="menu"><button class="btn" id="today">Today's word</button><button class="btn" id="free">Choose a word</button><button class="btn" id="map"></button><button class="btn" id="shop">Shop</button><button class="btn" id="opts">Settings and help</button><button class="btn" id="idea">Share an idea</button></div>
 <p id="kept" role="status"></p></div>
 </div></section>
 <div id="season" aria-hidden="true" hidden></div>
@@ -148,7 +148,7 @@ body>header,body>footer,body>#info,#play,#board,#ghost>header,#ghost>footer,#gho
 </style>
 <main id="board"><div class="in"><section id="info"><div class="in"><div id="end" hidden></div><div id="goal"></div></div></section><div id="slots"></div><section id="past" hidden><h2>Found on earlier attempts</h2><ul></ul><p></p></section>
 </div></main>
-<footer><div class="in"><div class="row"><button id="hint">Hint</button><button id="seenb">Found (0)</button><button id="again">Restart</button><button id="newu" hidden>Change word</button></div></div></footer>
+<footer><div class="in"><div class="row"><button id="hint">Hint</button><button id="seenb">Found (0)</button><button id="again">Restart</button><button id="words0" hidden>Words</button><button id="newu" hidden>Change word</button></div></div></footer>
 
 <style>
 dialog{border:0;max-height:calc(100% - 24px);overflow-y:auto;border-radius:18px;background:var(--deep);color:#fff;width:min(400px,calc(100% - 32px));padding:20px;box-shadow:0 0 0 2px var(--line)}
@@ -181,13 +181,25 @@ textarea{width:100%;border-radius:10px;border:2px solid var(--line);background:v
 /* calmer: the same stillness as a device set to reduce motion, chosen in Settings */
 html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}html.calm #season :is(.fl,.ri,.cr,.pf,.pk){display:none}@media (prefers-reduced-motion:reduce){#season :is(.fl,.ri,.cr,.pf,.pk){display:none}}
 </style>
-<dialog id="setd" aria-labelledby="sett"><h3 id="sett" tabindex="-1" autofocus style="outline:0">Settings</h3>
+<dialog id="setd" aria-labelledby="sett"><h3 id="sett" tabindex="-1" autofocus style="outline:0">Settings and help</h3>
+<div class="opt"><button class="btn full" id="rules">How to play</button></div>
 <div class="opt"><button class="btn full" id="snd" aria-pressed="true">Sound on</button></div>
 <div class="opt" id="vols"><span>Volume</span><button class="btn" data-v="0.45">Low</button><button class="btn" data-v="1">Normal</button><button class="btn" data-v="1.8">Loud</button></div>
 <div class="opt" id="calms"><span>Movement</span><button class="btn" data-m="0">Full</button><button class="btn" data-m="1">Calm</button></div>
 <button class="btn full" id="move">Move progress to another device</button>
 <div class="row"><button class="go" data-close>Back to menu</button></div></dialog>
+<style>@media(max-width:480px){footer .row button{font-size:13px;line-height:1.15;white-space:normal;padding:0 5px}}#wlist h4{margin:16px 0 8px;font:700 16px/1.3 Figtree,sans-serif;color:var(--soft)}#wlist div{display:flex;flex-wrap:wrap;gap:8px}#wlist .btn{text-transform:uppercase;min-height:48px;padding:0 13px;font-size:18px}#wdlg .row{position:sticky;bottom:-20px;background:var(--deep);padding:10px 0 20px;margin-bottom:-20px}</style>
+<dialog id="wdlg" aria-labelledby="wdt"><h3 id="wdt" tabindex="-1" autofocus style="outline:0"></h3><p>Tap a word to see what it means.</p><div id="wlist"></div><div class="row"><button class="go" data-close>Back to the game</button></div></dialog>
 <dialog id="def" aria-labelledby="dword"><h3 id="dword" tabindex="-1" autofocus style="outline:0"></h3><p id="dform"></p><p id="dmean" role="status"></p><p class="src">Meanings from WordNet, Princeton University</p><div class="row"><button class="go" data-close>Close</button></div></dialog>
+<style>
+#kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#kinds .btn{white-space:normal;line-height:1.2;min-height:52px;padding:4px 8px}#kinds .btn[aria-pressed=true]{background:#fffdf6;color:#1b2f7d;border-color:#fffdf6}
+#itext{font:500 18px/1.4 Figtree,system-ui,sans-serif}#imsg{color:var(--sun);min-height:1.4em;margin:8px 0;font-size:16px}
+#itext::placeholder{color:var(--soft);opacity:.8}#ilist{list-style:none;margin:16px 0 0;padding:0}#ilist li{background:var(--well);border-radius:10px;padding:10px 12px;margin-bottom:8px;overflow-wrap:anywhere}#ilist small{display:block;color:var(--sun);font-size:14px;font-weight:700;margin-top:3px}#ilist .btn{margin-top:8px;padding:0 14px}
+</style>
+<dialog id="idlg" aria-labelledby="idt"><h3 id="idt" tabindex="-1" autofocus style="outline:0">Share an idea</h3><p>What would make the game better? Every idea is read, and the good ones are added.</p>
+<div id="kinds"><button class="btn" data-k="add">Add something new</button><button class="btn" data-k="change">Change something</button><button class="btn" data-k="easier">Make it easier to use</button><button class="btn" data-k="broken">Something is wrong</button></div>
+<label for="itext">Your idea</label><textarea id="itext" rows="4" maxlength="600" placeholder="Type it here, or use the microphone on the keyboard"></textarea>
+<p id="imsg" role="status"></p><div class="row"><button data-close>Back to menu</button><button class="go" id="isend">Send</button></div><ul id="ilist"></ul></dialog>
 <dialog id="recd" aria-labelledby="rect"><h3 id="rect" tabindex="-1" autofocus style="outline:0">Your records</h3><ul id="recs"></ul><div class="row"><button class="go" data-close>Back to menu</button></div></dialog>
 <style>
 #mock{position:relative;height:min(420px,56vh);border-radius:14px;overflow:hidden;background:var(--art,none) center top/170px var(--bg);box-shadow:0 0 0 2px var(--line);display:flex;flex-direction:column;gap:9px;color:#fff}
@@ -213,7 +225,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 <li>Longer words pay more. Bonus points: 5 letters 10, 6 letters 25, 7 letters 50, 8 or more 80. Coins: 1 for 3 letters, 2 for 4, 3 for 5, 5 for 6, 8 for 7, 12 for 8 or more.</li>
 <li>Stars mark a quarter, half, three quarters and all of a word's common words. Each star pays coins, and bigger words pay more.</li>
 <li>Your points from every word add up to your rank. Each new rank pays coins too.</li>
-<li>A hint costs 5 coins and shows the first two letters of a word. Ask again to see one more letter of the same word. Coins also buy anything in the shop.</li><li>Tap any word you have found to see what it means.</li><li><b>Today's word</b> changes every day. Find 10 new words in it for 30 coins. Nothing is lost if you miss a day.</li><li>Tap your rank on the menu to see your records. Sound, volume and calmer movement are in Settings.</li>
+<li>A hint costs 5 coins and shows the first two letters of a word. Ask again to see one more letter of the same word. Coins also buy anything in the shop.</li><li>Tap any word you have found to see what it means. <b>Words</b> shows them all in a large list.</li><li>If a word is not accepted, <b>Bring back</b> returns your letters so you can fix it.</li><li><b>Today's word</b> changes every day. Find 10 new words in it for 30 coins. Nothing is lost if you miss a day.</li><li>Tap your rank on the menu to see your records. Sound, volume and calmer movement are in Settings and help.</li><li>Got an idea for the game? Tap Share an idea on the menu.</li>
 <li><b>Levels</b> are optional challenges. Fill a few rows for the best score you can. A row marked 5+ needs five letters or more, and there is no limit on multipliers, so save long words for last.</li>
 <li>Level points are separate from your rank. They open more levels: tap a locked one to see what it needs. With enough points you can go up to 3 levels past one you are stuck on.</li>
 <li>Levels pay 1 coin per 2 points. Replays need new words, because words from a completed attempt are locked there until nearly all are used.</li>
@@ -642,7 +654,7 @@ const HIDDEN={egg:['basket','bunny','chick','tulip','lamb','bonnet','candy','spr
 const CATS={bg:THEMES,skin:SKINS,snd:SOUNDS,pal:PALS,cel:CELS};
 </script>
 <script>{
-const VERSION='2.1.0'; // release.py checks that this matches the release
+const VERSION='2.3.0'; // release.py checks that this matches the release
 const COIN=2; // points per coin
 const $=i=>document.getElementById(i),KEY='tilework2',PAGE=30;
 const VAL={};'aeioulnstr:1 dg:2 bcmp:3 fhvwy:4 k:5 jx:8 qz:10'.split(' ').forEach(p=>{const[a,n]=p.split(':');for(const c of a)VAL[c]=+n});
@@ -781,7 +793,7 @@ async function flush(){if(pushing||!shelf)return;pushing=true;
   }catch{status('off')}pushing=false}
 function connect(){return new Promise(async ok=>{
   try{const use=window.claude?.use;if(!use)throw 0;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=db&&await user?.id();if(!id)throw 0;
-    shelf=db.collection('data/users/'+id);
+    shelf=db.collection('data/users/'+id);try{box=db.doc('ideas/'+id);postIdeas()}catch{box=null} // ideas can never get in the way of saving
     shelf.onSnapshot(q=>{const live=!q.metadata.fromCache;if(!live&&!q.size)return;
       const was=canon(G),run=S;let old=false;for(const s of q.docs){const d=JSON.parse(JSON.stringify(s.data()));take(s.id,d);if(live&&!s.metadata.hasPendingWrites)stored[s.id]=canon(d);if(s.id==='core'&&!d.far)old=true}
       if(old)G.far=Math.max(G.far||1,beaten()+1); // saved before requirements were retuned: keep its next level open
@@ -814,6 +826,8 @@ function home(){
   $('snd').innerHTML=icon(packOf(G.snd).i)+(G.sound?'Sound is on':'Sound is off');$('snd').setAttribute('aria-pressed',G.sound);showSet();
   if(!LV.length)return;
   today(true);const dn=dayDone();$('today').innerHTML=`Today's word<small>${day0.done?'Done, new one tomorrow':`${day0.w.toUpperCase()}, ${dn} of ${GOAL}`}</small>`;
+  $('idea').innerHTML='Share an idea'+(freshAnswer()?'<small>You have an answer</small>':'');
+  $('hstarl').textContent=$('hstars').textContent==='1'?'star':'stars';
   // the big button always leads to the main game; levels show where they stand on their own button
   const x=G.open[G.uw]?.found.length?G.open[G.uw]:O.filter(x=>x.found.length).sort((a,b)=>(b.at||0)-(a.at||0))[0];let t='Play',s='Find all the words you can';
   if(x&&(x.st||0)<4){target=x.word;t=x.word.toUpperCase();s=`Continue, ${x.hit} of ${x.k} common words`}else{target='';if(x){t='New word';s=`You found every common word in ${x.word.toUpperCase()}`}}
@@ -834,7 +848,7 @@ function slide(el){if(still())return;const v=document.createElement('div');v.cla
 function play(n,restart,timed){const f=()=>{pause();document.body.classList.remove('home');go(n,restart,timed)};atHome()?swap(f,1):f()}
 let taps=0;
 $('logo').onclick=e=>{const b=e.target.closest('.tile');if(b){if(++taps%8===0)celebrate(G.cel);const g=b.dataset.g=b.dataset.g%10+1;b.className='tile up '+cls(g);tap('down',g);setTimeout(()=>b.classList.remove('up'),500)}};
-$('cont').onclick=()=>startOpen(target||randomWord());$('back').onclick=()=>swap(home,-1);$("rules").onclick=()=>{$("hdlg").showModal();$("hdlg").scrollTop=0};
+$('cont').onclick=()=>startOpen(target||randomWord());$('back').onclick=()=>swap(home,-1);$("rules").onclick=()=>{$("setd").close();$("hdlg").showModal();$("hdlg").scrollTop=0};
 const STARS=[.25,.5,.75,1],starsOf=(k,got)=>k?STARS.filter(q=>got>=Math.ceil(k*q)).length:0;
 const starRow=n=>`<span class="stars" role="img" aria-label="${n} of 4 stars">${STARS.map((_,i)=>`<svg viewBox="0 0 60 60" aria-hidden="true">${STAR(i<n?'#ffe14d':'#0005')}</svg>`).join('')}</span>`;
 const commonIn=x=>{const k=new Set(known(x.word));return[k.size,x.found.filter(f=>k.has(f.w)).length]};
@@ -858,6 +872,34 @@ function today(turn){const k=dateKey();if(day0.d===k&&day0.w||day0.w&&!turn)retu
 const keepDay=()=>{try{localStorage.setItem('tilework-daily',JSON.stringify(day0))}catch{}};
 const GRIM='slaughter murderer violence terrorist violated bastards molested genocide artillery cigarette traumatic screaming nightmare poisoning bleeding drowning hurting treason dementia infection disaster tragedy pneumonia starving paranoid shooter shotgun explosive explosion bankrupt underwear divorce offender despair insulting prisoner tribunal hostage wasting crushing depending violate violating violation secular gambling failure disorder mortality adverse exposing radiation bacterial bacteria communist socialist socialism fascist pathetic freaking intimate sacrifice accident ambulance hospital invasion attacking conquest regiment battalion combatant suspicion defendant attorney paranoia pollution poverty terminal casualty funeral coffin'.split(' ');
 $('today').onclick=()=>{if(!busy&&day0.w)startOpen(day0.w)};
+/* ---- ideas from the player. On the web they go straight to the maker. The tablet app has no way to send by itself, so it opens the tablet's own
+   share screen with the idea written out, and the player picks who gets it. REPLIES holds answers, by idea number, and ships with each update ---- */
+const REPLIES={};
+const KINDS={add:'Add something new',change:'Change something',easier:'Make it easier to use',broken:'Something is wrong'},IKEY='tilework-ideas';
+let box=null,native=false,kind='add',posting=false;
+const cleanIdea=x=>x&&/^[a-z0-9]{6}$/.test(x.id)&&Object.keys(KINDS).includes(x.k)&&typeof x.t==='string'&&x.t.trim()?{id:x.id,k:x.k,t:x.t.slice(0,600),at:when(x.at),v:/^[\d.]{1,12}$/.test(x.v)?x.v:'',sent:x.sent===true}:null;
+const cleanIdeas=a=>(Array.isArray(a)?a:[]).map(cleanIdea).filter(Boolean).slice(-40);
+let ideas=[];try{ideas=cleanIdeas(JSON.parse(localStorage.getItem(IKEY)))}catch{}
+const keepIdeas=()=>{try{localStorage.setItem(IKEY,JSON.stringify(ideas));return true}catch{return false}},letterOf=x=>`Tilework idea ${x.id}\n${KINDS[x.k]}\n\n${x.t}\n\nGame version ${x.v}`;
+window.canSend=()=>{native=true;if($('idlg').open)showIdeas()};window.sendFailed=()=>{$('imsg').textContent='This tablet has nothing to send it with. The idea is saved here.'};
+async function postIdeas(){if(!box||posting||!ideas.some(x=>!x.sent))return;posting=true;const going=ideas.filter(x=>!x.sent).map(x=>x.id);
+  try{const s=await box.get(),old=s.exists?cleanIdeas(JSON.parse(JSON.stringify(s.data())).items):[],all1=[...old.filter(o=>!ideas.some(x=>x.id===o.id)),...ideas].sort((a,b)=>a.at-b.at).slice(-40);
+    await box.set({items:all1.map(({sent,...x})=>x)});for(const x of ideas)if(going.includes(x.id))x.sent=true;keepIdeas();if($('idlg').open){showIdeas();$('imsg').textContent='Sent. Thank you!'}}
+  catch{if($('idlg').open)$('imsg').textContent='Saved. It will be sent the next time the game connects.'}posting=false}
+async function handOver(x){ // the app's share screen, or a copy to paste into a message
+  if(native){x.sent=true;keepIdeas();showIdeas();$('imsg').textContent='Choose who to send it to.';location.href='share-idea?t='+encodeURIComponent(letterOf(x));return}
+  let ok=true;try{await navigator.clipboard.writeText(letterOf(x))}catch{ok=false}$('imsg').textContent=ok?'Saved and copied. Paste it into a message to send it.':'Saved here. Show this list to whoever looks after the game.'}
+function showIdeas(){for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===kind);$('isend').textContent=box||native?'Send':'Save and copy';
+  $('ilist').replaceChildren(...ideas.slice().reverse().map(x=>{const l=document.createElement('li'),m=document.createElement('small'),a=REPLIES[x.id];l.append(x.t);m.textContent=a||(x.sent?'Shared. Waiting for an answer':'Saved on this device');l.append(m);
+    if(!a&&!box){const b=document.createElement('button');b.className='btn';b.dataset.i=x.id;b.textContent=native?(x.sent?'Send again':'Send'):'Copy';l.append(b)}return l}))}
+$('idea').onclick=()=>{$('imsg').textContent='';showIdeas();$('idlg').showModal();$('idlg').scrollTop=0;try{localStorage.setItem(IKEY+'-seen',answered().join())}catch{}};
+const answered=()=>ideas.filter(x=>REPLIES[x.id]).map(x=>x.id),freshAnswer=()=>{let s='';try{s=localStorage.getItem(IKEY+'-seen')||''}catch{}return answered().some(i=>!s.split(',').includes(i))};
+$('idlg').addEventListener('close',()=>{if(atHome())home()});
+$('kinds').onclick=e=>{const k=e.target.dataset?.k;if(k){kind=k;showIdeas()}};
+$('ilist').onclick=e=>{const x=ideas.find(x=>x.id===e.target.dataset?.i);if(x)handOver(x)};
+$('isend').onclick=()=>{const t=$('itext').value.replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim();if(t.length<4)return $('imsg').textContent='Write a few words first.';
+  const x={id:(Math.random().toString(36).slice(2)+'000000').slice(0,6),k:kind,t:t.slice(0,600),at:Date.now(),v:VERSION,sent:false};ideas.push(x);ideas=ideas.slice(-40);keepIdeas();$('itext').value='';showIdeas();
+  if(box){$('imsg').textContent='Sending';postIdeas()}else handOver(x)};
 /* ---- records ---- */
 $('rank').onclick=()=>{if(busy)return;const O=Object.values(G.open),all0=[...O.flatMap(x=>x.found),...Object.values(G.runs).flatMap(x=>x.found)],long=all0.reduce((a,f)=>f.w.length>a.length?f.w:a,''),top=O.flatMap(x=>x.found).reduce((a,f)=>f.pts>a.pts?f:a,{w:'',pts:0}),big=O.reduce((a,x)=>x.found.length>a.found.length?x:a,{word:'',found:[]});
   $('recs').innerHTML=[['Longest word',long?long.toUpperCase():'None yet'],['Best word',top.w?`${top.w.toUpperCase()}, ${top.pts}`:'None yet'],['Most found in one word',big.word?`${big.found.length} in ${big.word.toUpperCase()}`:'None yet'],['Words with all four stars',O.filter(x=>(x.st||0)>3).length],["Today's words finished",Math.floor((G.got.daily||0)/DAYPAY)],['Levels complete',Object.keys(G.best).length]].map(([a,b])=>`<li>${a}<b>${b}</b></li>`).join('');$('recd').showModal();$('recd').scrollTop=0};
@@ -873,6 +915,9 @@ const read0=()=>reading??=fetch('meanings.json').then(r=>{if(!r.ok)throw 0;retur
 async function define(w){$('dword').textContent=w;$('dform').textContent='';$('dmean').textContent=book?'':'Looking it up';$('def').showModal();if(!book)await read0();if($('dword').textContent!==w)return;
   if(!book){$('dmean').textContent='The meanings could not be loaded. Try again in a moment.';return}
   const b=book.f.get(w);$('dform').textContent=b?`A form of ${b.toUpperCase()}`:'';const m=book.m.get(b||w);$('dmean').textContent=m?m[0].toUpperCase()+m.slice(1)+(/[.…]$/.test(m)?'':'.'):all.has(w)?'This one is in the word list, but it has no meaning written down here.':''}
+$('words0').onclick=()=>{if(busy||!S?.found.length)return;const k=known(S.word),K=new Set(k),got=new Set(S.found.map(f=>f.w));$('wdt').textContent=`${S.found.length} word${S.found.length>1?'s':''} in ${S.word.toUpperCase()}`;
+  $('wlist').innerHTML=[...new Set([...got].map(w=>w.length))].sort((a,b)=>a-b).map(L=>{const l=[...got].filter(w=>w.length===L).sort(),n=k.filter(w=>w.length===L&&!got.has(w)).length;return`<h4>${L} letters${n?`, ${n} common left`:K.size?', all common found':''}</h4><div>${l.map(w=>`<button class="btn" data-w="${w}">${w}</button>`).join('')}</div>`}).join('');$('wdlg').showModal();$('wdlg').scrollTop=0};
+$('wlist').onclick=e=>{const w=e.target.dataset?.w;if(w)define(w)};
 $('slots').onclick=e=>{const f=e.target.closest('[data-f]');if(f)define(f.dataset.f)};$('past').onclick=e=>{const l=e.target.closest('li');if(l)define(l.textContent)};
 $('ulist').onclick=e=>{const b=e.target.closest('[data-w]');if(b){$('fdlg').close();startOpen(b.dataset.w)}};
 function randomWord(a=7,b=8){const p=LV.map(x=>x[0]).filter(w=>w.length>=a&&w.length<=b&&!GRIM.includes(w)&&!G.open[w]?.found.length);let w='painter';for(let i=0;i<60&&p.length;i++){w=p[Math.random()*p.length|0];if(known(w).length>=(b<7?18:30))break}return w}
@@ -923,11 +968,11 @@ function draw(msg){
   const t=$('tray'),left=S.slots-S.found.length;
   const now=sel.map(i=>S.word[i]).join(''),dup=S.found.some(f=>f.w===now)?S.open?'Already found':'Already in a row':locked(now)?'Already used here':'';t.classList.toggle('used',!!dup);t.classList.toggle('many',sel.length>9);
   $('past').querySelectorAll('li').forEach(l=>l.classList.toggle('hit',l.textContent===now));$('hint').textContent=`Hint: ${HINT} of ${coins()} coins`;$('seenb').textContent=`Found (${before().length})`;$('seenb').disabled=!before().length;
-  if(sel.length)t.innerHTML=sel.map((i,k)=>`<button data-k="${k}" class="${cls(lv(i))}" aria-label="Remove ${S.word[i]}">${S.word[i].toUpperCase()}</button>`).join('')+`<b>${dup||'+'+worth()}</b>`;
+  if(sel.length)t.innerHTML=sel.map((i,k)=>`<button data-k="${k}" class="${cls(lv(i))}" aria-label="Remove ${S.word[i]}">${S.word[i].toUpperCase()}</button>`).join('')+`<b>${dup||(sel.length<3?'':'+'+worth())}</b>`;
   else t.textContent=msg||(S.open?(S.found.length?'What else is in there?':G.got.words?'Find as many words as you can':'Tap letters to make a word, then Enter'):S.over?'Time is up':S.done?'All rows filled':left===1?'Last row. Make it a big one':G.best[1]==null&&!S.found.length?'Tap letters to make a word, then Enter':`Make any word. ${left} rows to fill`);
   $('score').textContent=S.score;$('total').textContent=S.open?S.found.length:total();$('where').textContent=S.open?'Rank '+rankOf(career()):'Level '+S.n;$('sl').textContent=S.open?'points':'level';$('tl').textContent=S.open?'words':'total';
-  $('again').hidden=$('seenb').hidden=!!S.open;$('newu').hidden=!S.open;
-  $('enter').disabled=S.done||sel.length<3||!!dup;$('clear').disabled=!sel.length;$('hint').disabled=S.done;$('again').disabled=!S.found.length;
+  $('again').hidden=$('seenb').hidden=!!S.open;$('newu').hidden=$('words0').hidden=!S.open;$('words0').textContent=`Words (${S.found.length})`;$('words0').disabled=!S.found.length;
+  $('enter').disabled=S.done||sel.length<3||!!dup;{const l=!sel.length&&!S.done&&lost?.of===S;$('clear').textContent=l?'Bring back':'Clear';$('clear').disabled=!sel.length&&!l}$('hint').disabled=S.done;$('again').disabled=!S.found.length;
   $('clock').hidden=!S.timed||S.done;$('play').classList.toggle('done',!!S.done);$('orig').disabled=order.every((v,k)=>v===k);
 }
 function boardOpen(now){ // unlimited: found words grouped by length, with how many common ones are left
@@ -969,7 +1014,8 @@ setInterval(tick,200);
 $('goal').onclick=$('end').onclick=e=>{const a=e.target.dataset.a;if(a==='re')swap(()=>go(S.n,true));if(a==='time'){if(S.found.length&&!S.done&&!e.target.dataset.ok){e.target.dataset.ok=1;return e.target.textContent='Clear these rows and start?'}swap(()=>go(S.n,true,true))}if(a==='on'){S.done=S.over=false;S.timed=0;draw();board();save()}if(a==='next')swap(()=>go(S.n+1),1);if(a==='map')swap(home,-1);if(a==='open')startOpen(S.word);if(a==='new')startOpen(randomWord())};
 function toggle(i){if(busy||S.done)return;clearTimeout(msgT);const k=sel.indexOf(i);k<0?sel.push(i):sel.splice(k,1);tap('down',sel.length);draw()}
 function shake(){const t=$('tray');t.classList.remove('no');void t.offsetWidth;t.classList.add('no');key('no')}
-function say(m,bad,ms=2600){sel=[];draw(m);if(bad)shake();clearTimeout(msgT);msgT=setTimeout(()=>{if(!sel.length)draw()},ms)}
+let lost=null,hinting=false; // letters that a miss or a hint cleared, for Bring back
+function say(m,bad,ms=2600){lost=(bad||hinting)&&sel.length?{of:S,sel}:null;sel=[];draw(m);if(bad)shake();clearTimeout(msgT);msgT=setTimeout(()=>{if(!sel.length)draw()},ms)}
 function enter(){
   tick();
   if(busy||S.done||!sel.length)return;
@@ -1113,7 +1159,7 @@ $('lbuy').onclick=()=>{if(!$('look').open)return;$('look').close();choose($('lbu
 
 function celebrate(id,stage){ // sets the stage for one effect's show(), then clears it away
   const host=stage||($('party').open?$('party'):$('store').open?$('store'):document.body),inShop=!stage&&host!==document.body;
-  if(still()){if(stage)$('mtray').textContent='Win effects are off while movement is calm';else if(host.id==='store')$('shopmsg').textContent='Movement is set to calm, so win effects stay off. You can change that in Settings.';return}
+  if(still()){if(stage)$('mtray').textContent='Win effects are off while movement is calm';else if(host.id==='store')$('shopmsg').textContent='Movement is set to calm, so win effects stay off. You can change that in Settings and help.';return}
   $('fx')?.remove();const fx=document.createElement('div'),W=stage?stage.clientWidth:innerWidth/(inShop?UD:1),H=stage?stage.clientHeight:innerHeight/(inShop?UD:1);fx.id='fx';fx.setAttribute('aria-hidden','true');host.append(fx);
   const add=html=>{fx.insertAdjacentHTML('beforeend',html);return fx.lastElementChild},n=v=>+v.toFixed(3);
   const k={W,H,R:(a,b)=>a+Math.random()*(b-a),
@@ -1139,12 +1185,24 @@ $('shop').onclick=openShop;$('leave').onclick=()=>$('store').close();
 $('seenb').onclick=()=>$('past').scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});
 /* ---- controls: tiles act on press, so the sound lands with the finger ---- */
 let pressed=0;
+/* ---- a second press in the same spot within a moment is a shaky finger, not a choice. Where pressing again and again is the point, it is let through ---- */
+let hit0={t:-1e9,x:0,y:0,k:''},shaky=false;
+const spotOf=e=>{const b=e.target.closest?.('button');return b?.matches('.tile')?'tile'+b.dataset.i:'any'};
+document.addEventListener('pointerdown',e=>{const k=spotOf(e),free0=e.target.closest?.('#tray,#mix,#kept,#prev,#later,#pgrid,#pkeys,[data-p=mix],textarea,input');
+  shaky=!free0&&e.timeStamp-hit0.t<400&&Math.hypot(e.clientX-hit0.x,e.clientY-hit0.y)<40&&(k===hit0.k||!(k+hit0.k).startsWith('tile'));
+  if(shaky){e.stopImmediatePropagation();e.preventDefault()}else hit0={t:e.timeStamp,x:e.clientX,y:e.clientY,k};awake()},true);
+document.addEventListener('click',e=>{if(shaky&&e.detail){e.stopImmediatePropagation();e.preventDefault()}},true);
+// a press that lands just off a letter still counts for the nearest one
+$('play').addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button'))return;let best=null,d=14*UD;for(const b of $('rack').querySelectorAll('.tile')){const q=b.getBoundingClientRect(),x=Math.max(q.left-e.clientX,0,e.clientX-q.right),y=Math.max(q.top-e.clientY,0,e.clientY-q.bottom),n=Math.hypot(x,y);if(n<d){d=n;best=b}}if(best)toggle(+best.dataset.i)});
+/* ---- the screen stays on while she is thinking, up to five minutes after the last touch ---- */
+let lock=null,awakeT,asking=false;
+async function awake(){clearTimeout(awakeT);awakeT=setTimeout(()=>{lock?.release().catch(()=>{});lock=null},3e5);if(lock||asking||!navigator.wakeLock)return;asking=true;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}catch{}asking=false}
 $('rack').onpointerdown=e=>{const b=e.target.closest('.tile');if(b&&e.button===0){pressed=Date.now();toggle(+b.dataset.i)}};
 $('rack').onpointerup=()=>{if(sel.length)tap('up')};
 $('rack').onclick=e=>{const b=e.target.closest('.tile');if(b&&Date.now()-pressed>1200)toggle(+b.dataset.i);pressed=0};
-$('map').onclick=openMap;$('enter').onclick=enter;$('hint').onclick=hint;$('again').onclick=restart;
+$('map').onclick=openMap;$('enter').onclick=enter;$('hint').onclick=()=>{hinting=true;hint();hinting=false};$('again').onclick=restart;
 $('snd').onclick=()=>{G.sound=!G.sound;G.setAt=Date.now();key();home();save()};
-$('clear').onclick=()=>{sel=[];draw()};
+$('clear').onclick=()=>{if(sel.length)sel=[];else if(lost?.of===S){sel=lost.sel.slice();clearTimeout(msgT)}lost=null;draw()};
 $('tray').onclick=e=>{const b=e.target.closest('button');if(b){sel.splice(+b.dataset.k,1);draw()}};
 const lay=()=>{order.forEach(i=>$('rack').append(tileEl(i)));$('orig').disabled=order.every((v,k)=>v===k)};
 $('mix').onclick=()=>{if(busy)return;const was=order.join();do for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}while(order.join()===was);lay()};
@@ -1303,11 +1361,11 @@ function drawP(msg,bad){const k=P.e.kind,p=P;p.said=msg||p.said||'';const say0=m
   $('pin').innerHTML=`<div id="ptray">${k==='mix'?[...L].map((_,i)=>`<span class="${i<p.sel.length?'':'gap'}">${i<p.sel.length?L[p.sel[i]].toUpperCase():''}</span>`).join(''):p.sel.map(i=>`<span>${L[i].toUpperCase()}</span>`).join('')}</div>
    <div id="prack" class="${skinClass(G.skin)}" style="--w:${w}px">${o.map(i=>tile(L[i],G.skin,`data-i="${i}"`).replace('"tile"',`"tile g${1+i*3%7}${p.sel.includes(i)?' on':''}${p.e.id==='pat'&&L[i]===p.lucky?' lucky':''}"`)).join('')}</div>
    ${k==='make'?`<button class="btn go" data-p="enter" style="display:block;width:100%;min-height:56px;margin-top:14px;font:400 21px/1 var(--big)" ${p.sel.length<3?'disabled':''}>Enter</button>`:''}
-   <div class="row"><button data-p="clear" ${p.sel.length?'':'disabled'}>Clear</button><button data-p="mix">Shuffle</button><button data-p="hint">Hint</button></div>`}
+   <div class="row"><button data-p="clear" ${p.sel.length||p.lost?'':'disabled'}>${!p.sel.length&&p.lost?'Bring back':'Clear'}</button><button data-p="mix">Shuffle</button><button data-p="hint">Hint</button></div>`}
 const FOUND={egg:[EGG('#ffb3cf','#fff','#ff7da8'),EGG('#ffd98a','#fff','#f5a637'),EGG('#a9e6b3','#fff','#4fb872'),EGG('#a8dcff','#fff','#4a9fe0'),EGG('#d6c0ff','#fff','#9670d6'),EGG('#ffc3a0','#fff','#ff8a4d')],mom:[TULIP('#ff94b4'),BLOOM('#ffd98a','#c97a1a'),TULIP('#fff'),BLOOM('#a8dcff','#ffe14d'),BLOOM('#d6c0ff','#ffe14d'),TULIP('#ff9f5a')]};
 function seekP(){const p=P,hit={};for(const w of p.found)for(const i of p.cells?.[w]||[])hit[i]=p.list.indexOf(w);if(!$('pgrid')||p.drawn!==p.round+p.tag){p.drawn=p.round+p.tag;$('pscene').innerHTML=`<div id="pgrid" style="padding:6px">${p.grid.map((c,i)=>`<button data-g="${i}" aria-label="${c.toUpperCase()}, row ${(i/8|0)+1}, column ${i%8+1}">${c.toUpperCase()}</button>`).join('')}</div>`}
   [...$('pgrid').children].forEach((b,i)=>b.className=(i in hit?'f'+hit[i]:'')+(i===p.sel0?' a':''))}
-function moveP(m){const p=P,done0=p.done,was=p.sum||0,said=p.job.move(p,m);if(!said)return false;p.moves.push(m);p.sel=[];p.fresh=true;p.last=(p.sum||0)-was;tap('big',m.length);
+function moveP(m){const p=P,done0=p.done,was=p.sum||0,said=p.job.move(p,m);if(!said)return false;p.moves.push(m);p.sel=[];p.lost=null;p.fresh=true;p.last=(p.sum||0)-was;tap('big',m.length);
   if(p.done&&!done0){p.won1=said;finishP()}drawP(said);p.fresh=false;keepP();clearTimeout(p.t);if(!p.done)p.t=setTimeout(()=>{if(P===p&&!p.done&&!p.sel.length&&p.sel0<0)drawP()},p.e.kind==='mix'?1600:3600);return true}
 function finishP(){const p=P;key('win',.35);celebrate(p.e.cel.id);
   if(p.look)p.paid='No coins while just looking.';
@@ -1315,9 +1373,9 @@ function finishP(){const p=P;key('win',.35);celebrate(p.e.cel.id);
   p.round++;if(atHome())home()}
 $('party0').onclick=()=>openP();
 $('party').addEventListener('close',()=>{if(P){clearTimeout(P.t);keepP()}$('fx')?.remove();if(atHome())home()});
-const pickP=i=>{const p=P;if(!p||p.done)return;const k=p.sel.indexOf(i);k<0?p.sel.push(i):p.sel.splice(k,1);tap('down',p.sel.length);
+const pickP=i=>{const p=P;if(!p||p.done)return;p.lost=null;const k=p.sel.indexOf(i);k<0?p.sel.push(i):p.sel.splice(k,1);tap('down',p.sel.length);
   if(p.e.kind==='mix'&&p.sel.length===p.word.length){const w=p.sel.map(i=>p.jumble[i]).join('');if(moveP(w))return;p.sel=[];return drawP(all.has(w)?`${w.toUpperCase()} is a word, but not this one`:'Not quite. Try again',true)}drawP(p.e.kind==='mix'?'':undefined)};
-const enterP=()=>{const p=P,w=p.sel.map(i=>p.word[i]).join('');if(!w||moveP(w))return;const b=p.job.bad(p,w);p.sel=[];drawP(b,true)};
+const enterP=()=>{const p=P,w=p.sel.map(i=>p.word[i]).join('');if(!w||moveP(w))return;const b=p.job.bad(p,w);p.lost=p.sel;p.sel=[];drawP(b,true)};
 let pAt=0;
 $('party').onpointerdown=e=>{const t=e.target.closest('#prack .tile'),g=e.target.closest('[data-g]');if(e.button)return;
   if(t){pAt=Date.now();pickP(+t.dataset.i)}else if(g&&!P.done){pAt=Date.now();const i=+g.dataset.g,a=P.sel0;try{e.target.releasePointerCapture?.(e.pointerId)}catch{}
@@ -1327,7 +1385,7 @@ function endP(a,b){if(!moveP(a+':'+b)){const w=P.job.line(a,b).map(i=>P.grid[i])
 $('party').onclick=e=>{const b=e.target.closest('button');if(!b||!P)return;const a=b.dataset.p,c=b.dataset.c;
   if(b.matches('.tile')){if(Date.now()-pAt>1200)pickP(+b.dataset.i);return}
   if(b.dataset.g!=null&&Date.now()-pAt>1200){const i=+b.dataset.g,s=P.sel0;if(s<0)P.sel0=i;else{P.sel0=-1;if(s!==i)return endP(s,i)}return seekP()}
-  if(c)moveP(c);if(a==='enter')enterP();if(a==='clear'){P.sel=[];drawP()}if(a==='mix'){P.mixup=mixed(rackP(),Math.random);drawP(P.e.kind==='mix'?'':undefined)}
+  if(c)moveP(c);if(a==='enter')enterP();if(a==='clear'){P.sel=P.sel.length?[]:P.lost||[];P.lost=null;drawP()}if(a==='mix'){P.mixup=mixed(rackP(),Math.random);drawP(P.e.kind==='mix'?'':undefined)}
   if(a==='hint'){if(P.e.kind==='mix'){P.given=Math.min(P.word.length-1,P.given+1);const s=[];for(const c of P.word.slice(0,P.given))s.push([...P.jumble].findIndex((x,i)=>x===c&&!s.includes(i)));P.sel=s;drawP()}else drawP(P.job.hint(P))}
   if(a==='next'){keepP();openP(true)}};
 $('party').addEventListener('keydown',e=>{const p=P;if(!p||p.done||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.key.toLowerCase(),k=p.e.kind;
